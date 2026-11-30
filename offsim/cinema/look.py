@@ -43,7 +43,7 @@ PALETTES.update({
     "oxblood-gold": _pal("#2a1216", "#1d0b0e", "#1b2a2e", "#7a5a4e", "#d9bfa0", "#c79a3b", "#f2e9df", "#9c8a80", "#d8602c",
                          ["#4f8f9c", "#9cc3c4", "#efe3cf", "#d8602c", "#9e2a2f"]),
     # owner brand, light: paper ground, oxblood accent, teal comparison
-    "paper-oxblood": _pal("#efe9dc", "#e3dccb", "#c9d4d2", "#8c7a6c", "#2a1216", "#7a1f2b", "#2a1216", "#7d6f66", "#1f4e5f",
+    "paper-oxblood": _pal("#efe9dc", "#e3dccb", "#c9d4d2", "#8c7a6c", "#2a1216", "#7a1f2b", "#2a1216", "#665850", "#1f4e5f",
                           ["#1f4e5f", "#7fa5ad", "#efe9dc", "#c79a3b", "#7a1f2b"]),
     # owner brand, steel: charcoal ground, orange accent, cool grey comparison
     "charcoal-orange": _pal("#1c1d20", "#121315", "#1a2228", "#6d6a64", "#d6cfc2", "#f07a2a", "#ece7de", "#8a867e", "#8fa4b5",

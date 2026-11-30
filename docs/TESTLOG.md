@@ -150,3 +150,19 @@ Other repos reviewed, not installed: ridxm/claude-eyes (Playwright MCP, MIT, ove
   that is mostly placeholder still passes. The gate cannot judge that a frame is empty of data.
 - Workspace inventory (no install needed), ids `gdal-osm-driver` and `pmtiles-mvt-writer`: GDAL OSM driver readable through pyogrio (bbox filter on read), PMTiles and MVT
   read-write, FlatGeobuf read-write, 39 tabular mono faces on the box. osmium-tool, tippecanoe and ogr2ogr absent and not needed.
+
+## 2026-12-01 fetch-world place=Molde (practice lane) and the first real-geometry frame
+
+- Dispatched `fetch-world` with `place=Molde modes=road,walk radius_km=0.5` (workflow run 46525464000, ~20 min, success), release
+  `world-molde`, pulled with `python -m offsim.worlds.fetch_world --pull molde` into `data/worlds/molde` (gitignored). Box
+  [7.1502, 62.7355, 7.1698, 62.7445], about 1.1 x 1.05 km. 1,244 buildings, 121 road segments, 5 quays, 3 ferry, no errors.
+  `gh workflow run` fails in Claude Code sessions (GraphQL blocked); the REST dispatch endpoint works.
+- Height provenance of the 1,244 buildings (`height_src`): `none` 914 (73%), `levels_x3_assumption` 329 (26%), `height_tag` 1.
+  So OSM alone cannot support honest 3D massing here; FKB-Bygning or DOM minus DTM is the real height source. The single
+  tagged height is a heritage-listed church bell tower (50 m, Riksantikvaren tag), the one building a register measured.
+- `tools/figure_ground.py`: densest-by-built-area 450 m window (by count it picks a villa suburb of garages, by area the town
+  centre), figure-ground in four type steps with height provenance as the colour channel and a leader line routed over empty
+  ground (omitted, not drawn across data, when no clear route exists). Gate: amber-black, neon-black, charcoal-orange,
+  oxblood-gold PASS. paper-oxblood failed text contrast (`muted` 4.00:1 on its ground, floor 4.5): the token was corrected to
+  #665850 (5.64:1 / 4.99:1), the threshold untouched. grey-red-chip also fails `muted` at 2.70:1, in addition to dL 0.11.
+- Frame stamped DRAFT, NOT REPORTABLE; counts are taken from the layer drawn, no `report:` ref exists for it.
