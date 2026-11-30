@@ -1,16 +1,3 @@
-# Tool catalog for offshore_simulations. Source of truth: edit here, then `python tools/catalog_build.py`
-# regenerates docs/TOOLS.md. Scanned 2026-11-06 (GitHub search by stars/topics + web). Stars are not stored: they go stale.
-#
-# status:  tested    = ran in this repo's workspace, result recorded
-#          wired     = called by repo code/workflow, not yet run end-to-end on real data
-#          installed = declared in a repo manifest (requirements*.txt, package.json), not exercised yet
-#          candidate = fits a planned step; read code + licence before adopting
-#          manual    = data you order/download by hand
-#          watch     = interesting, not on the plan yet
-# runs:    here (Claude workspace) | actions (GitHub runner) | laptop | browser
-# priority: now (first paper) | next (first 3 papers) | later
-# licence: "check" = not verified; read LICENSE before any copy. GPL/AGPL = separate process, never imported.
-
 layers:
   world: Geography the scenario runs in (land, depth, lanes, installations)
   traffic: Real vessel movements (AIS) to validate simulated routes and speeds
@@ -28,393 +15,1743 @@ layers:
   mcp: Connectors that let Claude drive desktop tools
   skills: Claude Code skills that encode know-how
   benchmarks: Instances and papers to reproduce
-
 tools:
-# ---------------- world ----------------
-- {id: kartverket-stedsnavn, name: Kartverket place names API (stedsnavn), url: "https://ws.geonorge.no/stedsnavn/v1/", layer: world, licence: CC-BY-4.0, status: wired, runs: actions, priority: now, evidence: "offsim/worlds/place.py tests/test_place.py .github/workflows/fetch-world.yml",
-   role: "Any Norwegian place name -> centre + bbox for a world (fetch-world --place); unverified live."}
-- {id: networkx, name: NetworkX, url: "https://github.com/networkx/networkx", layer: world, licence: BSD-3-Clause, status: tested, runs: here, priority: now, evidence: "offsim/worlds/roads.py tests/test_road.py",
-   role: "Road graph (oneway, maxspeed, Dijkstra) for land logistics; engine road."}
-- {id: xarray-spatial, name: xarray-spatial, url: "https://github.com/makepath/xarray-spatial", layer: world, licence: MIT, status: installed, runs: here, priority: next, evidence: "requirements-graphics.txt",
-   role: "Hillshade, slope, viewshed for landscape panels (Abhinav-style terrain)."}
-- {id: geofabrik-norway, name: Geofabrik Norway OSM extract, url: "https://download.geofabrik.de/europe/norway.html", layer: world, licence: ODbL-1.0, status: wired, runs: actions, priority: now, evidence: "offsim/worlds/fetch_world.py offsim/worlds/osm.py .github/workflows/fetch-world.yml",
-   role: "Full OSM for quays, ferry routes, roads, buildings, helipads (fetch-world --osm)."}
-- {id: pyrosm, name: pyrosm, url: "https://github.com/HTenkanen/pyrosm", layer: world, licence: MIT, status: tested, runs: actions, priority: now, evidence: "offsim/worlds/osm.py tests/test_osm.py",
-   role: "Reads .osm.pbf into GeoDataFrames; post-processing tested, live pbf read pending first Actions run."}
-- {id: osmnx, name: OSMnx, url: "https://github.com/gboeing/osmnx", layer: world, licence: MIT, status: installed, runs: here, priority: next, evidence: "requirements-gis.txt",
-   role: "Declared; roads use plain networkx from OSM GeoJSON (offsim/worlds/roads.py) because osmnx adds nothing offline. Keep for street-network stats."}
-- {id: osm-coastline, name: OpenStreetMap coastline via Overpass, url: "https://overpass-api.de", layer: world, licence: ODbL-1.0, status: tested, runs: actions, priority: now, evidence: "offsim/worlds/fetch_world.py docs/TESTLOG.md",
-   role: "Land polygons for every world (offsim/worlds/fetch_world.py + coast.py)."}
-- {id: sodir-factmaps, name: Norwegian Offshore Directorate FactMaps (WGS84 FeatureServer), url: "https://factmaps.sodir.no/api/rest/services/Factmaps/FactMapsWGS84/FeatureServer", layer: world, licence: NLOD-2.0, status: wired, runs: actions, priority: now, evidence: "offsim/worlds/fetch_world.py offsim/worlds/north-sea-stavanger.yaml",
-   role: "Installations, fields, pipelines, wells on the Norwegian shelf; synced daily. Credit 'Norwegian Offshore Directorate'."}
-- {id: kartverket-depth, name: Kartverket Sjøkart – Dybdedata, url: "https://data.norge.no/en/datasets/48cc18ef-1317-3ddd-9ca4-a06d8ffa0196", layer: world, licence: open (Kartverket terms), status: manual, runs: laptop, priority: next,
-   role: "Depth areas and contours; not approved for navigation. Lanes and seabed relief."}
-- {id: ngu-oslofjord-1m, name: NGU bathymetry Oslofjorden 1 m grid, url: "https://www.geonorge.no/geonetworktest/srv/api/records/80321d12-119e-4d0c-886b-4b087843b688", layer: world, licence: check, status: manual, runs: laptop, priority: later,
-   role: "High-resolution seabed for inner Oslofjord hero shots."}
-- {id: kystverket-routes, name: Kystverket reference routes for navigation, url: "https://data.norge.no/en/datasets/00014e4a-0be4-3fac-868c-ede03b09ce5c/reference-routes-for-navigation", layer: world, licence: NLOD-2.0, status: manual, runs: actions, priority: next,
-   role: "Fairway graph so vessels follow lanes, not straight lines."}
-- {id: searoute-py, name: searoute-py, url: "https://github.com/genthalili/searoute-py", layer: world, licence: Apache-2.0, status: tested, runs: here, priority: later, evidence: "offsim/traffic/searoute_adapter.py tests/test_searoute.py coordination/reports/A2.md",
-   role: "Shortest global sea route for long-haul legs, behind the (legs, dist_m, time_s) contract. Coarse (about 20 km lane mesh, no land input): a cross-check on SeaGraph, never a replacement. Measured 18 to 34 percent longer than SeaGraph on two North Sea pairs (docs/ENGINES.md). Apache-2.0, imported."}
-- {id: osm-ship-routing, name: OpenStreetMap-Ship-Routing, url: "https://github.com/sibmr/OpenStreetMap-Ship-Routing", layer: world, licence: check, status: watch, runs: here, priority: later,
-   role: "Ocean routing graph built from OSM; reference for our own lane graph."}
-
-# ---------------- traffic (AIS) ----------------
-- {id: entur-vehicle-positions, name: Entur Vehicle Positions API, url: "https://api.entur.io/realtime/v2/vehicles/graphql", layer: traffic, licence: "open (credit Source: Entur AS)", status: wired, runs: actions, priority: next, evidence: "offsim/transit/entur.py offsim/transit/observed.py .github/workflows/entur-realtime.yml tests/test_entur.py",
-   role: "Observed bus/ferry positions and delays (the AIS of public transport); gate 4c compares schedule replay vs reality."}
-- {id: entur-journey-planner, name: Entur Journey Planner API, url: "https://api.entur.io/journey-planner/v3/graphql", layer: traffic, licence: "open (credit Source: Entur AS)", status: wired, runs: actions, priority: later, evidence: "offsim/transit/entur.py tests/test_entur.py",
-   role: "Departures per stop place; journey planning for worker-commute scenarios."}
-- {id: entur-gtfs, name: Entur national aggregated GTFS, url: "https://developer.entur.org/stops-and-timetable-data", layer: traffic, licence: NLOD-2.0, status: wired, runs: actions, priority: now, evidence: "offsim/transit/gtfs.py offsim/engines/gtfs_engine.py offsim/worlds/fetch_world.py tests/test_transit.py",
-   role: "Every bus, ferry, train and tram timetable in Norway; clipped per world, replayed as contract agents (engine gtfs). Credit: Source: Entur."}
-- {id: datashader, name: Datashader, url: "https://github.com/holoviz/datashader", layer: traffic, licence: BSD-3-Clause, status: installed, runs: here, priority: next, evidence: "requirements-graphics.txt",
-   role: "Declared, not yet called: render millions of AIS positions as density for map panels (wire into an AIS density shot or drop)."}
-- {id: gtfs-kit, name: GTFS Kit, url: "https://github.com/mrcagney/gtfs_kit", layer: traffic, licence: MIT, status: installed, runs: here, priority: later, evidence: "requirements-graphics.txt",
-   role: "Independent GTFS analysis to cross-check offsim.transit KPIs."}
-- {id: r5py, name: r5py (Conveyal R5), url: "https://github.com/r5py/r5py", layer: traffic, licence: "MIT or GPL-3.0", status: installed, runs: actions, priority: later, evidence: "requirements-graphics.txt",
-   role: "Declared, not yet called (Actions only): multimodal travel-time matrices (walk+bus+ferry); downloads the R5 jar on first use. Wire on Actions or drop."}
-- {id: kystverket-hais, name: Kystverket Historic AIS (HAIS), url: "https://hais.kystverket.no/", layer: traffic, licence: open, status: manual, runs: browser, priority: now,
-   role: "Order PSV/ferry tracks by area, time, ship type; GeoParquet link. Validates speeds, port times, route shapes."}
-- {id: pyais, name: pyais, url: "https://github.com/M0r13n/pyais", layer: traffic, licence: MIT, status: tested, runs: here, priority: later, evidence: "offsim/traffic/ais.py tests/test_ais_decode.py tests/fixtures/ais/synthetic_nmea.txt tests/fixtures/ais/make_fixture.py coordination/reports/A2.md",
-   role: "Decodes raw NMEA AIS (types 1/2/3 position, 5 static, multipart) into the HAIS-shaped table and contract trajectory; every rejected line is reported. Offline-proven on synthetic sentences; the live feed is unproven. MIT, imported."}
-- {id: movingpandas, name: MovingPandas, url: "https://github.com/movingpandas/movingpandas", layer: traffic, licence: BSD-3-Clause, status: tested, runs: here, priority: now, evidence: "offsim/traffic/ais.py tests/test_traffic.py",
-   role: "Trajectory cleaning, stop detection, speed profiles; compares AIS with our contract rows."}
-- {id: aisdb, name: AISdb (Dalhousie MERIDIAN), url: "https://pypi.org/project/aisdb/", layer: traffic, licence: check, status: watch, runs: here, priority: later,
-   role: "SQLite AIS store with cleaning, interpolation, depth/shore joins; heavy if HAIS GeoParquet suffices."}
-- {id: danish-ais-datasets, name: Datasets of AIS trajectories from Danish waters, url: "https://github.com/KristofferOlesen/Datasets-of-AIS-Trajectories-from-Danish-Waters", layer: traffic, licence: BSD-3-Clause, status: watch, runs: here, priority: later,
-   role: "Ready filtered AIS sets for testing trajectory code without ordering data."}
-
-# ---------------- metocean ----------------
-- {id: metocean-api, name: metocean-api (MET Norway), url: "https://github.com/MET-OM/metocean-api", layer: metocean, licence: "LGPL-2.1-or-later (v1.1.14 metadata; imported lazily, unmodified, never vendored)", status: wired, runs: actions, priority: next,
-   evidence: "offsim/worlds/metocean_api.py tests/test_metocean_api.py tests/fixtures/metocean/make_fixtures.py docs/ENGINES.md",
-   role: "NORA3 wave + wind point series (NORA3_wave_sub, NORA3_wind_sub at 10 m) behind offsim.worlds.metocean_api: one request per product-month, each in a killable subprocess, atomic files, manifest, resume. WIRED, NOT TESTED LIVE: proven offline against synthetic fixtures (its real code path, URLs served from disk); thredds.met.no is blocked here. Promote to tested after the first live bergen-ncs run is logged in docs/TESTLOG.md. Note: it rejects start/end with a time part for the *_sub products ('YYYY-MM-DD' only), so offsim.weather.fetch.point_series with ISO times fails."}
-- {id: metocean-stats, name: metocean-stats (MET Norway), url: "https://github.com/MET-OM/metocean-stats", layer: metocean, licence: "MIT, but it requires lmoments3 (GPL-3.0) and pydap: separate process only, never imported in-process", status: wired, runs: actions, priority: later,
-   evidence: "offsim/worlds/metocean_api.py tests/test_metocean_api.py docs/ENGINES.md",
-   role: "Hs weather-window statistics per winter (stats.general.weather_window_length) run in a CHILD process by `python -m offsim.worlds.metocean_api stats`, as a cross-check on the fetched series; not an input to any run. WIRED: ran offline on fixture series only, not on real NORA3. Do not install it in the fetch environment: it pulls pydap, which can change xarray's OPeNDAP engine choice."}
-- {id: met-oceanforecast, name: MET Norway oceanforecast API, url: "https://api.met.no/doc/oceanforecast/datamodel", layer: metocean, licence: CC-BY-4.0 (MET terms), status: candidate, runs: actions, priority: later,
-   role: "Forecast Hs, wave direction, currents for live-looking scenarios."}
-- {id: copernicusmarine, name: Copernicus Marine Toolbox, url: "https://github.com/mercator-ocean/copernicus-marine-toolbox", layer: metocean, licence: check, status: candidate, runs: actions, priority: later,
-   role: "Subset currents/waves (NetCDF/Zarr) beyond the Nordic domain; needs free login."}
-- {id: opendrift, name: OpenDrift (MET Norway), url: "https://github.com/OpenDrift/opendrift", layer: metocean, licence: check, status: watch, runs: here, priority: later,
-   role: "Drift of objects/spills; a different video genre (emergency response logistics)."}
-
-# ---------------- solver ----------------
-- {id: ampl, name: AMPL (amplpy) with HiGHS/CBC, url: "https://ampl.com", layer: solver, licence: "proprietary (academic licence); amplpy BSD-3", status: wired, runs: actions, priority: next, evidence: "offsim/solve/ampl_adapter.py offsim/solve/ampl/cvrp.mod tests/test_ampl.py .github/workflows/solve.yml",
-   role: "Exact models from .mod files on Actions (secret AMPL_LICENSE_UUID); Pyomo twin cross-checks."}
-- {id: pyvrp, name: PyVRP, url: "https://github.com/PyVRP/PyVRP", layer: solver, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/solve/pyvrp_adapter.py offsim/solve/pyvrp_solver.py tests/test_opt_model.py tests/test_engines_core.py",
-   role: "State-of-the-art HGS for CVRP/VRPTW/PDP/multi-depot/multi-trip. Wrapped in offsim/solve/pyvrp_adapter.py."}
-- {id: opt-model, name: opt-model (Pyomo + HiGHS), url: "https://github.com/Astheno-sphere/computational_Logistics/tree/main/skills/opt-model", layer: solver, licence: MIT, status: tested, runs: here, priority: now, evidence: "skills/opt-model/scripts/models.py offsim/solve/pyomo_solver.py tests/test_opt_model.py tests/test_engines_core.py",
-   role: "Exact MIPs from papers; certifies heuristic plans on small instances (test_opt_model.py)."}
-- {id: whelp, name: whelp (WFPPP weekly-helicopter solver, ours), url: "https://github.com/Astheno-sphere/offshore_simulations/tree/main/offsim/solve/whelp.py", layer: solver, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/solve/whelp.py offsim/solve/ampl/whelp.mod tests/test_whelp.py offsim/papers/irinagribkovskaia-2025-tactical-helicopter/scenario.yaml",
-   role: "Weekly helicopter program (WFPPP) from Gribkovskaia & Slettemark 2025: flight generation + two-stage decomposition (Stage 1 levelling, Stage 2 start times, Pyomo + HiGHS); solver 'whelp'."}
-- {id: ortools, name: Google OR-Tools, url: "https://github.com/google/or-tools", layer: solver, licence: Apache-2.0, status: tested, runs: here, priority: now, evidence: "offsim/solve/ortools_solver.py offsim/solve/ortools_worker.py tests/test_ortools.py offsim/papers/_templates/pdp/scenario.yaml",
-   role: "Solver 'ortools' (routing library, pip wheel 9.15, runs offline): CVRP, VRPTW and PDP (Problem.pairs: AddPickupAndDelivery, same vehicle, pickup strictly before delivery, load in [0, cap]). Second independent routing solver: matches PyVRP and the exact Pyomo optimum on the demo CVRP and on the VRPTW test (tests/test_ortools.py). Runs in a subprocess because ortools and highspy clash on HiGHS symbols in one interpreter. CP-SAT scheduling (helicopter synchronisation) is not wrapped yet."}
-- {id: alns, name: ALNS (N-Wouda), url: "https://github.com/N-Wouda/ALNS", layer: solver, licence: MIT, status: candidate, runs: here, priority: next,
-   role: "Adaptive large neighbourhood search framework: re-implement a paper's metaheuristic faithfully when PyVRP cannot express it."}
-- {id: vroom, name: VROOM, url: "https://github.com/VROOM-Project/vroom", layer: solver, licence: BSD-2-Clause, status: watch, runs: here, priority: later,
-   role: "Fast C++ VRP engine with JSON API; good for big instances and quick baselines."}
-- {id: timefold, name: Timefold Solver, url: "https://github.com/TimefoldAI/timefold-solver", layer: solver, licence: Apache-2.0, status: watch, runs: laptop, priority: later,
-   role: "Java/Kotlin planning engine (vehicle routing, crew rostering); if a paper needs rich scheduling."}
-- {id: jsprit, name: jsprit, url: "https://github.com/graphhopper/jsprit", layer: solver, licence: Apache-2.0, status: watch, runs: laptop, priority: later,
-   role: "Java toolkit for rich VRPs; reference implementation in older papers."}
-- {id: rl4co, name: RL4CO, url: "https://github.com/ai4co/rl4co", layer: solver, licence: MIT, status: watch, runs: actions, priority: later,
-   role: "Learned routing heuristics; for papers that use RL."}
-
-# ---------------- weather routing ----------------
-- {id: weather-routing-tool, name: 52North WeatherRoutingTool, url: "https://github.com/52North/WeatherRoutingTool", layer: weather-routing, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "Fuel-optimal routes through weather; MIT so it can sit in our pipeline."}
-- {id: visir2, name: VISIR-2, url: "https://zenodo.org/records/15497175", layer: weather-routing, licence: GPL, status: watch, runs: here, priority: later,
-   role: "Graph-search weather routing with currents/waves/wind (GMD 2024). Separate process only."}
-- {id: simroute, name: SIMROUTE, url: "https://github.com/ManelGrifoll/SIMROUTE", layer: weather-routing, licence: GPL, status: watch, runs: here, priority: later,
-   role: "A* weather routing with CMEMS (Ocean Engineering 2022). Separate process only."}
-- {id: weather-routing-benchmark, name: weather-routing-benchmark, url: "https://github.com/AhmedAredah/weather-routing-benchmark", layer: weather-routing, licence: CC-BY-4.0, status: watch, runs: here, priority: later,
-   role: "Instance-matched benchmark for weather-routing papers."}
-
-# ---------------- simulation ----------------
-- {id: taichi, name: Taichi Lang, url: "https://github.com/taichi-dev/taichi", layer: simulation, licence: Apache-2.0, status: installed, runs: here, priority: next, evidence: "requirements-physics.txt",
-   role: "Declared, not yet called: optional accelerated backend for the 2D section fluid solver; offsim/physics/fluid2d.py runs in numpy. Wire the backend or drop."}
-- {id: phiflow, name: PhiFlow, url: "https://github.com/tum-pbs/PhiFlow", layer: simulation, licence: MIT, status: installed, runs: here, priority: next, evidence: "requirements-physics.txt",
-   role: "Differentiable fluid solver; reference to validate our stable-fluids section solver."}
-- {id: capytaine, name: Capytaine (BEM hydrodynamics), url: "https://github.com/capytaine/capytaine", layer: simulation, licence: GPL-3.0, status: candidate, runs: here, priority: later,
-   role: "Vessel RAOs from hull geometry for physical heave/roll in the section view; GPL: separate process only."}
-- {id: openclsim, name: OpenCLSim (TU Delft, Deltares, Van Oord), url: "https://github.com/TUDelft-CITG/OpenCLSim", layer: simulation, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/engines/openclsim_adapter.py tests/test_engines_core.py tests/test_engine_crosscheck.py",
-   role: "Vessel logistics under weather windows; engine 'openclsim', cross-checked against the SimPy replay."}
-- {id: air, name: air (weather-gated helicopter engine, ours), url: "https://github.com/Astheno-sphere/offshore_simulations/tree/main/offsim/engines/air_engine.py", layer: simulation, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/engines/air_engine.py tests/test_whelp.py",
-   role: "Weather-gated helicopter engine: cancels flights past the wind limit, rebooks into remaining weekly slack, reports unmet; engine 'air'. Monday storm on the solved Florø program: 2 cancelled, 1 rebooked, 1 unmet."}
-- {id: opentnsim, name: OpenTNSim (TU Delft), url: "https://github.com/TUDelft-CITG/OpenTNSim", layer: simulation, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "Waterway/port traffic networks on top of OpenCLSim; fairway congestion, locks, energy."}
-- {id: simpy, name: SimPy, url: "https://gitlab.com/team-simpy/simpy", layer: simulation, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/sim/replay.py tests/test_offsim.py",
-   role: "Discrete-event core of offsim/sim/replay.py: berths, helidecks, time windows."}
-- {id: salabim, name: salabim, url: "https://github.com/salabim/salabim", layer: simulation, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "pip-installed once in a session, not in a manifest. DES with built-in 2D/3D animation and video export; quick explainer clips of queues at a base."}
-- {id: mesa, name: Mesa, url: "https://github.com/projectmesa/mesa", layer: simulation, licence: check, status: watch, runs: here, priority: later,
-   role: "Agent-based models (crew, workers, fleets with behaviour)."}
-- {id: fossen-pvs, name: PythonVehicleSimulator (Fossen), url: "https://github.com/cybergalactic/PythonVehicleSimulator", layer: simulation, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "Physical OSV model (supply.py, L=76.2 m, thrusters): DP and approach times when a paper needs them."}
-- {id: port-simulation, name: port-simulation (spartalab), url: "https://github.com/spartalab/port-simulation", layer: simulation, licence: MIT, status: watch, runs: here, priority: later,
-   role: "DES of a port; reference for supply-base quay modelling."}
-
-# ---------------- offshore energy ----------------
-- {id: wombat, name: WOMBAT (NREL), url: "https://github.com/NLRWindSystems/WOMBAT", layer: offshore-energy, licence: Apache-2.0, status: tested, runs: here, priority: now, evidence: "offsim/engines/wombat_adapter.py tests/test_wind_engines.py",
-   role: "SimPy O&M simulation of offshore wind farms (CTVs, failures, weather); validated vs Dinwoodie and IEA Task 26. Ready source of O&M vessel scenarios."}
-- {id: orbit, name: ORBIT (NREL), url: "https://github.com/WISDEM/ORBIT", layer: offshore-energy, licence: Apache-2.0, status: tested, runs: here, priority: now, evidence: "offsim/engines/orbit_adapter.py tests/test_wind_engines.py",
-   role: "SimPy installation logistics of offshore wind (WTIV, feeders, port cranes, weather delays) — sustainable-energy logistics videos."}
-- {id: waves-nrel, name: WAVES (offshore wind lifecycle), url: "https://github.com/NatLabRockies/WAVES", layer: offshore-energy, licence: Apache-2.0, status: watch, runs: here, priority: later,
-   role: "Lifecycle wrapper combining installation and O&M models."}
-- {id: openbridge-oicl, name: OpenBridge web components, url: "https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents", layer: design, licence: check, status: candidate, runs: here, priority: later,
-   role: "Maritime bridge UI design system (Norwegian Ocean Industries Concept Lab): instrument-style overlays that read 'offshore' at a glance."}
-
-# ---------------- emissions ----------------
-- {id: cetos, name: cetos (RISE Maritime), url: "https://github.com/RISE-Maritime/cetos", layer: emissions, licence: check, status: candidate, runs: here, priority: next,
-   role: "Fuel per IMO Fourth GHG Study, batteries/hydrogen/hybrid systems, AIS to voyage profiles: CO2 per plan, electric PSV what-ifs."}
-- {id: poeminv, name: poeminv (Navisense), url: "https://pypi.org/project/poeminv/", layer: emissions, licence: check, status: watch, runs: here, priority: later,
-   role: "Port emission inventories from tracks (transit, manoeuvring, hotelling)."}
-
-# ---------------- render ----------------
-- {id: skia-python, name: skia-python, url: "https://github.com/kyamagu/skia-python", layer: render, licence: BSD-3-Clause, status: tested, runs: here, priority: next, evidence: "requirements-graphics.txt offsim/cinema/draw.py tests/test_draw.py",
-   role: "Print-grade anti-aliased vector strokes for section and map panels (replaces PIL drawing). Wrapped by offsim.cinema.draw.Canvas / draw_prims."}
-- {id: inter-font, name: Inter 4.1 (static TTFs), url: "https://github.com/rsms/inter", layer: assets, licence: OFL-1.1, status: tested, runs: here, priority: now, evidence: "offsim/assets/fonts/OFL.txt offsim/assets/fonts/Inter-Regular.ttf offsim/cinema/look.py tests/test_draw.py",
-   role: "One open geometric sans (Regular, Medium, SemiBold, Bold) for headlines, decks and kickers (rule 17); look.FONTS / font_path; drawn by Canvas.text."}
-- {id: deckgl, name: "deck.gl (TripsLayer, IconLayer, ScenegraphLayer)", url: "https://github.com/visgl/deck.gl", layer: render, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/render_deck/package.json offsim/render_deck/src/app.js .github/workflows/tests.yml",
-   role: "2.5D animated trails, sprite billboards that flip with heading, glTF models oriented by course; headless Chrome + SwiftShader works here (offsim/render_deck)."}
-- {id: lonboard, name: lonboard, url: "https://github.com/developmentseed/lonboard", layer: render, licence: check, status: watch, runs: here, priority: later,
-   role: "deck.gl from Python/Jupyter with TripsLayer from MovingPandas; interactive exploration."}
-- {id: keplergl, name: kepler.gl, url: "https://github.com/keplergl/kepler.gl", layer: render, licence: MIT, status: watch, runs: browser, priority: later,
-   role: "Drag-and-drop exploration of trajectories before scripting a video."}
-- {id: blender-bpy, name: Blender as Python module (bpy 5.2), url: "https://pypi.org/project/bpy/", layer: render, licence: GPL, status: tested, runs: actions, priority: later, evidence: "offsim/assets/models/make_models.py docs/TESTLOG.md",
-   role: "Low-poly 3D hero shots. Here: Workbench 1.4 s, Cycles 4 s per 640x360 frame. Separate process."}
-- {id: cadquery, name: CadQuery, url: "https://github.com/CadQuery/cadquery", layer: render, licence: Apache-2.0, status: tested, runs: here, priority: now, evidence: "requirements-cad.txt offsim/assets/cad/marine.py offsim/assets/cad/air.py offsim/assets/cad/land.py tests/test_cad_marine_air.py tests/test_cad_land.py tests/test_cad_drawing.py",
-   role: "CAD kernel for offsim/assets/cad: exact solids (PSV, S-92, bus, train, person, tree, building) + OpenCASCADE HLR linework for the films."}
-- {id: build123d, name: build123d, url: "https://github.com/gumyr/build123d", layer: render, licence: Apache-2.0, status: installed, runs: here, priority: next, evidence: "requirements-cad.txt",
-   role: "Declared, not yet called: builder API on the same OpenCASCADE kernel. offsim/assets/cad accepts its shapes (drawing.py) but the asset modules use CadQuery only. Install order matters: build123d pulls cadquery-ocp-novtk, which breaks CadQuery VTK; reinstall cadquery-ocp afterwards."}
-- {id: cad-sprite-sheet, name: CAD sprite sheet (Nordlys N1 builders), url: "https://github.com/Astheno-sphere/offshore_simulations", layer: render, licence: "own work (generated solids)", status: tested, runs: here, priority: now, evidence: "tools/cad_sprites.py offsim/assets/cad/sheet.py offsim/assets/cad/air_sprite.py offsim/assets/cad/land_sprite.py offsim/assets/cad/marine_film.py tests/test_cad_sprites.py tests/test_cad_assets.py",
-   role: "Orthographic sprite sheet (S-92, FRAM 701 bus) and the gale film's CAD PSV profile, drawn from the same solids through OpenCASCADE HLR and skia. Registered as psv_v10, s92_sprite, bus_sprite (all-assumed dims, distinct from the sourced psv/s92/bus). Regenerate: python tools/cad_sprites.py."}
-- {id: cadquery-ocp, name: cadquery-ocp (OpenCASCADE bindings), url: "https://github.com/CadQuery/OCP", layer: render, licence: "Apache-2.0 (bindings to OpenCASCADE, LGPL-2.1 with exception, dynamically linked)", status: tested, runs: here, priority: now, evidence: "requirements-cad.txt offsim/assets/cad/drawing.py tests/test_cad_drawing.py",
-   role: "Python bindings to the OpenCASCADE kernel: the HLRBRep_Algo hidden-line projection in offsim/assets/cad/drawing.py."}
-- {id: blendergis, name: BlenderGIS, url: "https://github.com/domlysz/BlenderGIS", layer: render, licence: GPL-3.0, status: candidate, runs: laptop, priority: later,
-   role: "Import DEM, shapefiles, OSM into Blender."}
-
-# ---------------- video ----------------
-- {id: ffmpeg, name: FFmpeg, url: "https://ffmpeg.org", layer: video, licence: LGPL/GPL, status: tested, runs: here, priority: now, evidence: "offsim/render_deck/render.py offsim/motion/story.py docs/TESTLOG.md",
-   role: "Frames to H.264 (veryfast preset)."}
-- {id: remotion, name: Remotion, url: "https://github.com/remotion-dev/remotion", layer: video, licence: Remotion licence (free for individuals/small teams), status: tested, runs: here, priority: later, evidence: "docs/TESTLOG.md",
-   role: "React video; works here with system Chrome. Secondary to HyperFrames (Apache-2.0, no company-licence question) for cards."}
-- {id: manim, name: Manim Community, url: "https://github.com/ManimCommunity/manim", layer: video, licence: MIT, status: tested, runs: here, priority: next, evidence: "offsim/motion/story.py docs/TESTLOG.md",
-   role: "Animated maths (LaTeX objective and constraints) as the intro before the map. Tested here (0.22): needs apt libpango1.0-dev + dvisvgm, then pip install manim."}
-
-# ---------------- assets ----------------
-- {id: kenney-watercraft, name: Kenney Watercraft Kit, url: "https://kenney-assets.itch.io/watercraft-kit", layer: assets, licence: CC0, status: candidate, runs: laptop, priority: next,
-   role: "45+ low-poly boats/ships in glTF for model mode. itch.io is blocked here: download on a laptop, commit the .glb files you use under offsim/assets/models/ (CC0)."}
-- {id: quaternius-ships, name: Quaternius LowPoly Ship Pack, url: "https://opengameart.org/content/lowpoly-ship-pack", layer: assets, licence: CC0, status: candidate, runs: here, priority: later,
-   role: "Additional CC0 ships in the same visual register."}
-- {id: polyhaven, name: Poly Haven, url: "https://polyhaven.com", layer: assets, licence: CC0, status: watch, runs: here, priority: later,
-   role: "CC0 HDRIs and textures for sea/sky lighting in Blender."}
-
-- {id: fluentui-emoji, name: Microsoft Fluent Emoji (3D style), url: "https://github.com/microsoft/fluentui-emoji", layer: assets, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/assets/sprites/LICENSE-fluentui-emoji.txt tests/test_sealanes_assets.py",
-   role: "Cartoony 3D-look PNG sprites for agents (ship, ferry, helicopter, boats, worker, trucks...). 18 vendored in offsim/assets/sprites with licence; raw.githubusercontent is reachable here for more."}
-- {id: fluentui-emoji-animated, name: Fluent Emoji Animated, url: "https://github.com/microsoft/fluentui-emoji-animated", layer: assets, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "Animated versions (spinning rotor, waves) for title cards and Remotion overlays."}
-- {id: offsim-models, name: offsim low-poly glTF models (ours), url: "https://github.com/Astheno-sphere/offshore_simulations/tree/main/offsim/assets/models", layer: assets, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/assets/models/psv.glb tests/test_sealanes_assets.py",
-   role: "PSV, ferry, platform with helideck and flare, wind turbine; generated by make_models.py with bpy here; rendered by ScenegraphLayer."}
-- {id: noto-emoji-svg, name: Noto Color Emoji (SVG), url: "https://github.com/adobe-fonts/noto-emoji-svg", layer: assets, licence: Apache-2.0 / OFL-1.1, status: candidate, runs: here, priority: later,
-   role: "Flat cartoony vector emoji (ship, helicopter, worker) when vector sprites are needed at any size."}
-- {id: openmoji, name: OpenMoji, url: "https://github.com/hfg-gmuend/openmoji", layer: assets, licence: CC-BY-SA-4.0, status: watch, runs: here, priority: later,
-   role: "Open line-art emoji; share-alike: derivative sprite sheets must carry the same licence."}
-- {id: tabler-icons, name: Tabler Icons, url: "https://github.com/tabler/tabler-icons", layer: assets, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "6,200 line icons (ship, helicopter, anchor, wind, fuel) for legends and UI overlays."}
-- {id: iconify, name: Iconify, url: "https://github.com/iconify/iconify", layer: assets, licence: MIT, status: watch, runs: here, priority: later,
-   role: "One API over 200k+ icons (Noto, Twemoji, Material...); check each icon set's own licence."}
-- {id: kenney-mirror, name: Kenney asset pack mirror (GitHub), url: "https://github.com/iwenzhou/kenney", layer: assets, licence: CC0-1.0, status: candidate, runs: here, priority: later,
-   role: "Kenney assets on GitHub, reachable via raw downloads here; verify the pack contains the watercraft glTF before relying on it."}
-- {id: gltf-cc0-samples, name: CC0 glTF sample assets, url: "https://github.com/Kibsgaard/gltf-sample-assets", layer: assets, licence: CC0-1.0, status: watch, runs: here, priority: later,
-   role: "Test models for the glTF pipeline."}
-- {id: pyvista, name: PyVista, url: "https://github.com/pyvista/pyvista", layer: render, licence: MIT, status: tested, runs: here, priority: later, evidence: "docs/TESTLOG.md",
-   role: "Off-screen VTK rendering works here (run by hand, docs/TESTLOG.md; not imported by repo code yet): inspect glTF models, seabed meshes from depth grids, 3D stills without a browser."}
-
-# ---------------- motion ----------------
-- {id: hyperframes, name: HyperFrames (HeyGen), url: "https://github.com/heygen-com/hyperframes", layer: motion, licence: Apache-2.0, status: tested, runs: here, priority: now, evidence: "offsim/motion/package.json offsim/motion/story.py docs/TESTLOG.md",
-   role: "HTML + GSAP compositions -> deterministic MP4; agent skills; lint/check gate. Our KPI cards (offsim/motion). Here: needs HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome and GSAP served locally (CDN blocked)."}
-- {id: gsap, name: GSAP (GreenSock), url: "https://github.com/greensock/GSAP", layer: motion, licence: GreenSock standard no-charge licence (not OSI), status: tested, runs: here, priority: now, evidence: "offsim/motion/package.json offsim/motion/templates/kpi_card/index.html",
-   role: "Timelines, easing, count-ups, MotionPath, SplitText (all plugins now free). Used inside HyperFrames cards; vendored from npm, never from CDN."}
-- {id: gsap-skills, name: GSAP AI skills, url: "https://github.com/greensock/gsap-skills", layer: skills, licence: MIT, status: candidate, runs: here, priority: next,
-   role: "Official agent skills for correct GSAP timelines; install with npx skills add when writing new card templates."}
-- {id: hyperframes-skills, name: HyperFrames skills, url: "https://github.com/heygen-com/hyperframes", layer: skills, licence: Apache-2.0, status: candidate, runs: here, priority: next,
-   role: "Core skills (/hyperframes, /hyperframes-cli, /hyperframes-registry, /media-use): render contract, registry blocks (data charts), motion references."}
-- {id: motion-canvas, name: Motion Canvas, url: "https://github.com/motion-canvas/motion-canvas", layer: motion, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "TypeScript, generator-based animation with a timeline editor; strong for diagram/vector explainers (network graphs, routes drawn on)."}
-- {id: revideo, name: Revideo, url: "https://github.com/midrender/revideo", layer: motion, licence: MIT, status: watch, runs: here, priority: later,
-   role: "Motion Canvas fork with headless rendering API; if we need server-side parametrised explainers at scale."}
-- {id: lottie-web, name: lottie-web, url: "https://github.com/airbnb/lottie-web", layer: motion, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "Play After Effects/LottieFiles vector animations (icons, transitions) inside HyperFrames or deck overlays."}
-- {id: vivus, name: Vivus, url: "https://github.com/maxwellito/vivus", layer: motion, licence: MIT, status: candidate, runs: here, priority: next,
-   role: "Animated SVG line drawing (stroke reveal): draw CAD-style elevations of a vessel or platform line by line in cards."}
-- {id: roughjs, name: Rough.js, url: "https://github.com/rough-stuff/rough", layer: motion, licence: MIT, status: candidate, runs: here, priority: later,
-   role: "Hand-drawn, sketchy rendering of lines and shapes: whiteboard-style variant of the line art."}
-- {id: theatre-js, name: Theatre.js, url: "https://github.com/theatre-js/theatre", layer: motion, licence: "core Apache-2.0; studio AGPL-3.0", status: watch, runs: laptop, priority: later,
-   role: "Keyframe editor for web 3D/motion; if camera choreography needs a GUI."}
-- {id: blender-freestyle, name: Blender Freestyle + SVG exporter (bundled), url: "https://docs.blender.org/manual/en/latest/render/freestyle/index.html", layer: motion, licence: GPL, status: candidate, runs: here, priority: later,
-   role: "True line rendering of 3D scenes (silhouettes, creases, hidden lines) to SVG: CAD elevations of models for cards. Separate bpy process."}
-- {id: trimesh, name: trimesh, url: "https://github.com/mikedh/trimesh", layer: render, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/assets/lineart.py requirements-render.txt tests/test_pipeline_motion.py",
-   role: "Feature-edge extraction from our glTF models -> CAD-style plan/side line art (offsim/assets/lineart.py)."}
-- {id: anything2explainer, name: anything2explainer, url: "https://github.com/Vincentwei1021/anything2explainer", layer: motion, licence: check, status: watch, runs: here, priority: later,
-   role: "Agent skill: topic in, narrated explainer out; reference for narration + motion pipelines."}
-- {id: openmontage, name: OpenMontage, url: "https://github.com/calesthio/OpenMontage", layer: motion, licence: AGPL-3.0, status: watch, runs: here, priority: later,
-   role: "Agentic video production pipelines; AGPL: study only, separate process if ever used."}
-
-# ---------------- metocean (audit 3: weather) ----------------
-- {id: nora3-wind-wave, name: "NORA3 wind + wave hindcast (MET Norway)", url: "https://data.met.no/dataset/ddb4c5d1-70b5-4d09-98a8-fadbf5e2d2ba", layer: metocean, licence: CC-BY-4.0, status: candidate, runs: actions, priority: now,
-   role: "3 km hourly wind; wave hindcast (Hs, Tp, dir) via thredds.met.no nora3_subsets; OPeNDAP, no login. Primary weather source (offsim/weather/fetch.py). Variable names and wave grid: check."}
-- {id: norkyst-v3-800m, name: "NorKyst v3 800 m ocean forecast archive", url: "https://data.met.no/dataset/1250dfdf-975c-4c5e-85d4-745506402f06", layer: metocean, licence: CC-BY-4.0, status: candidate, runs: actions, priority: now,
-   role: "Hourly u/v currents, 15 depth levels, from 2024-01-01; curvilinear grid (regrid); ~160 m nest covers Oslofjord."}
-- {id: norkyst-v3-hindcast, name: "NorKyst v3 hindcast catalogue", url: "https://thredds.met.no/thredds/catalog/romshindcast/norkyst_v3/catalog.html", layer: metocean, licence: check, status: watch, runs: actions, priority: next,
-   role: "Multi-year currents for historical paper scenarios; coverage unverified."}
-- {id: mywavewam800, name: "MET Norway WAM 800 m coastal wave forecast", url: "https://thredds.met.no/thredds/fou-hi/mywavewam800.html", layer: metocean, licence: check, status: candidate, runs: actions, priority: next,
-   role: "Hs/Tp/direction at 800 m on five coastal domains; forecast archive only (NORA3 for hindcast)."}
-- {id: cmems-arctic-wav, name: "Copernicus Marine Arctic WAM forecast", url: "https://data.marine.copernicus.eu/product/ARCTIC_ANALYSIS_FORECAST_WAV_002_014", layer: metocean, licence: check, status: watch, runs: actions, priority: later,
-   role: "3 km waves; free with registration (Actions secret)."}
-- {id: era5-cds, name: "ERA5 single levels (Copernicus CDS)", url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels", layer: metocean, licence: "Copernicus licence (check)", status: watch, runs: actions, priority: later,
-   role: "Global 0.25° hourly u10/v10/swh fallback; CDS token as Actions secret."}
-- {id: xarray-netcdf4, name: "xarray + netCDF4 (+ zarr)", url: "https://pypi.org/project/xarray/", layer: metocean, licence: "Apache-2.0 / MIT (check)", status: installed, runs: actions, priority: now, evidence: "offsim/weather/fetch.py requirements-weather.txt tests/test_weather.py",
-   role: "OPeNDAP open, bbox/time .sel, regrid, write scaled NetCDF: the subsetting core of weather/fetch.py."}
-- {id: cfgrib-herbie, name: "cfgrib + herbie-data (GRIB)", url: "https://pypi.org/project/herbie-data/", layer: metocean, licence: "MIT / Apache-2.0", status: watch, runs: actions, priority: later,
-   role: "GFS GRIB byte-range subsets; needs eccodes; coarse fallback only."}
-- {id: seeded-particles, name: "Seeded offline particle trails (ours, via deck.gl TripsLayer)", url: "https://github.com/Astheno-sphere/offshore_simulations/blob/main/offsim/weather/visual.py", layer: render, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/weather/visual.py offsim/render_deck/src/layers/weather.js tests/test_weather.py",
-   role: "Chosen wind/current visual: RK4 streamlines pre-integrated in Python, fixed respawn schedule, drawn at currentTime=t; frame-exact by construction."}
-- {id: weatherlayers-gl, name: "WeatherLayers GL", url: "https://github.com/weatherlayers/weatherlayers-gl", layer: render, licence: "MPL-2.0 OR WeatherLayers terms (dual)", status: watch, runs: browser, priority: next,
-   role: "Particle/raster/contour weather layers; deck.gl >= 9.4, EPSG:4326 input; own fps, no seeding: drafts only until byte-identical re-render passes."}
-- {id: deckgl-community-particle, name: "deck.gl-community ParticleLayer", url: "https://visgl.github.io/deck.gl-community/docs/modules/geo-layers/api-reference/particle-layer", layer: render, licence: MIT, status: watch, runs: browser, priority: later,
-   role: "Work in progress; rAF-advanced in examples; station-based wind."}
-- {id: mapbox-webgl-wind, name: "mapbox/webgl-wind", url: "https://github.com/mapbox/webgl-wind", layer: render, licence: ISC, status: watch, runs: browser, priority: later,
-   role: "Reference ping-pong particle shader; random respawn, not frame-exact as shipped."}
-- {id: mpl-streamplot-textures, name: "matplotlib streamplot/quiver textures", url: "https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.streamplot.html", layer: render, licence: "PSF-style", status: candidate, runs: here, priority: next,
-   role: "Deterministic fallback: bake Hs fields and static streamlines to PNG for BitmapLayer."}
-
-# ---------------- world depth (audit 3: terrain + bathymetry) ----------------
-- {id: kartverket-dtm10, name: "Kartverket DTM 10 m terrain model", url: "https://nedlasting.geonorge.no/api/capabilities/", layer: world, licence: CC-BY-4.0, status: candidate, runs: actions, priority: now,
-   role: "10 m land DEM via Geonorge download API (EUREF89/UTM, NN2000): fjord and port tiers (offsim/worlds/depth.py)."}
-- {id: kartverket-dtm-wcs, name: "Kartverket DTM WCS (hoyde-dtm_somlos)", url: "https://wcs.geonorge.no/skwms1/wcs.hoyde-dtm_somlos", layer: world, licence: "Norge digitalt (restrictive, check)", status: watch, runs: actions, priority: later,
-   role: "Best-available lidar DTM by bbox for port close-ups; derived renders only."}
-- {id: kartverket-seabed-dtm, name: "Kartverket seabed terrain models 5/25/50 m (WCS)", url: "https://wms.geonorge.no/skwms1/wms.dtm2?request=getcapabilities&service=wcs", layer: world, licence: "open per Geonorge record (check)", status: candidate, runs: actions, priority: now,
-   role: "Coastal/offshore bathymetry grid (chart datum); generalised inside 12 nm; illustrative, not for navigation."}
-- {id: kartverket-sjokart-wfs, name: "Kartverket Sjøkart Dybdedata (WFS)", url: "https://wfs.geonorge.no/skwms1/wfs.dybdedata?service=WFS&request=GetCapabilities", layer: world, licence: CC-BY-4.0, status: watch, runs: actions, priority: next,
-   role: "Vector depth contours and soundings (sjøkartnull) as ready CAD-style isobaths; maintenance status: check."}
-- {id: emodnet-bathymetry, name: "EMODnet Bathymetry DTM (1/16 arc-min)", url: "https://emodnet.ec.europa.eu/en/bathymetry", layer: world, licence: "free, terms of use (check)", status: candidate, runs: actions, priority: now,
-   role: "~115 m North Sea bathymetry tiles (LAT, MSL variant): the shelf tier off Stavanger."}
-- {id: gebco-grid, name: "GEBCO gridded bathymetry", url: "https://www.gebco.net/data-products/gridded-bathymetry-data", layer: world, licence: "public domain w/ attribution (check)", status: watch, runs: actions, priority: later,
-   role: "15 arc-sec global gap filler only."}
-- {id: copernicus-dem-glo30, name: "Copernicus DEM GLO-30", url: "https://registry.opendata.aws/copernicus-dem/", layer: world, licence: "Copernicus free and open (attribution)", status: watch, runs: actions, priority: later,
-   role: "30 m surface model (includes buildings/trees); gap filler only."}
-- {id: scikit-image, name: scikit-image (find_contours), url: "https://github.com/scikit-image/scikit-image", layer: world, licence: BSD-3-Clause, status: tested, runs: here, priority: now, evidence: "offsim/worlds/depth.py tests/test_depth.py requirements-render.txt",
-   role: "Isobath extraction on smoothed DEMs where the GDAL CLI is absent (depth.py isobaths)."}
-- {id: gdal-tools, name: "GDAL gdaldem / gdal_contour", url: "https://gdal.org/programs/gdaldem.html", layer: world, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "Multidirectional hillshade, colour relief, isobath extraction (depth.py hillshade_texture, isobaths)."}
-- {id: pydelatin, name: "pydelatin (Delatin TIN mesher)", url: "https://pypi.org/project/pydelatin", layer: world, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/worlds/depth.py tests/test_depth.py requirements-render.txt",
-   role: "Adaptive terrain mesh from numpy DEM with max_error in metres (depth.py terrain_mesh)."}
-- {id: martini-rtin, name: "Martini (RTIN)", url: "https://github.com/mapbox/martini", layer: render, licence: check, status: watch, runs: browser, priority: later,
-   role: "TerrainLayer's internal mesher; needs 2^k+1 grids; we mesh offline instead."}
-- {id: rio-rgbify, name: "rio-rgbify", url: "https://github.com/mapbox/rio-rgbify", layer: world, licence: check, status: watch, runs: here, priority: later,
-   role: "Terrain-RGB encoding for TerrainLayer; a few lines of numpy do the same."}
-- {id: deckgl-terrainlayer, name: "deck.gl TerrainLayer / SimpleMeshLayer / BitmapLayer", url: "https://deck.gl/docs/api-reference/geo-layers/terrain-layer", layer: render, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "Draw the mesh and baked hillshade; disable the default CDN worker (loadOptions) for offline renders."}
-- {id: pmtiles, name: "PMTiles + CLI", url: "https://github.com/protomaps/PMTiles", layer: world, licence: BSD-3-Clause, status: candidate, runs: actions, priority: next,
-   role: "Single-file tiles; `pmtiles extract --bbox` makes a few-MB offline basemap of a world."}
-- {id: protomaps-builds, name: "Protomaps daily basemap builds", url: "https://maps.protomaps.com/builds/", layer: world, licence: "ODbL (OSM data)", status: candidate, runs: actions, priority: next,
-   role: "Roads, buildings, ports, labels as vector tiles for port close-ups."}
-- {id: planetiler, name: Planetiler, url: "https://github.com/onthegomap/planetiler", layer: world, licence: "Apache-2.0 (output ODbL)", status: watch, runs: actions, priority: later,
-   role: "Build own tiles from a Geofabrik Norway extract if Protomaps lacks a feature."}
-- {id: maplibre-overlay, name: "deck.gl + MapLibre (interleaved)", url: "https://deck.gl/docs/developer-guide/base-maps/using-with-maplibre", layer: render, licence: BSD-3-Clause, status: watch, runs: browser, priority: later,
-   role: "Vector basemap and labels under deck.gl; frames must wait for MapLibre idle (untested)."}
-- {id: overture-maps, name: "Overture Maps (buildings/base)", url: "https://docs.overturemaps.org/", layer: world, licence: "ODbL for buildings/base (check)", status: watch, runs: actions, priority: later,
-   role: "Building footprints with heights; OSM likely enough for harbours."}
-
-# ---------------- cinema (audit 3: camera, motion, look, sound) ----------------
-- {id: deckgl-flyto, name: "deck.gl FlyToInterpolator (interpolateProps)", url: "https://deck.gl/docs/api-reference/core/fly-to-interpolator", layer: render, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "Van Wijk–Nuij zoom-pan for long moves, called at normalised u (no duration/timers) from cinema/camera.py camera_fly."}
-- {id: deckgl-postprocess, name: "deck.gl PostProcessEffect + LightingEffect", url: "https://github.com/visgl/deck.gl/blob/master/docs/api-reference/core/post-process-effect.md", layer: render, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "Sun lighting and screen passes; effects disable MSAA, so set antialiasing on line layers."}
-- {id: lumagl-effects, name: "@luma.gl/effects shader passes", url: "https://www.npmjs.com/package/@luma.gl/effects", layer: render, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "vignette, tiltShift, noise, hueSaturation, brightnessContrast (no bloom, no LUT: do those in ffmpeg)."}
-- {id: lottiefiles-free, name: "LottieFiles free animations", url: "https://help.lottiefiles.com/commercial-use-guide", layer: assets, licence: "Lottie Simple License", status: candidate, runs: browser, priority: next,
-   role: "Animated icons for callouts in cards (commercial use allowed per help page)."}
-- {id: pixabay-audio, name: "Pixabay music and sound effects", url: "https://pixabay.com/service/license-summary/", layer: assets, licence: "Pixabay Content License (no attribution)", status: candidate, runs: browser, priority: next,
-   role: "Music beds and SFX; no standalone redistribution."}
-- {id: freesound-cc0, name: "Freesound (CC0 only)", url: "https://freesound.org/", layer: assets, licence: "per clip: use CC0 only", status: candidate, runs: browser, priority: next,
-   role: "Engine, sea, rotor ambience; CC-BY needs credit, CC-BY-NC forbidden for the brand."}
-
-# ---------------- mcp ----------------
-- {id: entur-mcp, name: Entur MCP servers (Journey Planner, Transit Data), url: "https://api.entur.io/journey-planner-mcp/v1/mcp", layer: mcp, licence: "open (credit Source: Entur AS)", status: candidate, runs: laptop, priority: next,
-   role: "No-auth MCP endpoints (also https://api.entur.io/transit-data/v1beta/mcp): add as Claude connectors for live trip, departure and NeTEx lookups."}
-- {id: ampl-mcp, name: ampl_mcp (our MCP server for AMPL), url: "https://github.com/Astheno-sphere/offshore_simulations/tree/main/tools/ampl_mcp", layer: mcp, licence: MIT, status: wired, runs: laptop, priority: next, evidence: "tools/ampl_mcp/server.py tools/ampl_mcp/README.md tests/test_ampl.py",
-   role: "Claude desktop drives the laptop AMPL install: solve, variables, duals; guarded statement filter."}
-- {id: blender-mcp, name: BlenderMCP, url: "https://github.com/ahujasid/blender-mcp", layer: mcp, licence: MIT, status: candidate, runs: laptop, priority: later,
-   role: "Claude drives Blender on your machine (scene setup, materials, Poly Haven assets)."}
-- {id: qgis-mcp, name: QGIS MCP, url: "https://github.com/jjsantos01/qgis_mcp", layer: mcp, licence: check, status: candidate, runs: laptop, priority: next,
-   role: "Claude drives QGIS: inspect Kartverket depth and Sodir layers before packaging a world."}
-- {id: osm-mcp, name: OpenStreetMap MCP server, url: "https://github.com/jagan-shanmugam/open-streetmap-mcp", layer: mcp, licence: MIT, status: watch, runs: laptop, priority: later,
-   role: "Geocoding and Overpass queries from Claude (ports, bases, heliports)."}
-- {id: rhino-mcp, name: Rhino MCP (your existing setup), url: "https://github.com/Astheno-sphere/claude-mcp-servers", layer: mcp, licence: check, status: watch, runs: laptop, priority: later,
-   role: "Already connected for the Molde/Kristiansund model; Grasshopper stills if wanted."}
-
-# ---------------- skills ----------------
-- {id: remotion-skill, name: remotion-dev/skills (remotion-best-practices), url: "https://github.com/remotion-dev/skills", layer: skills, licence: check, status: candidate, runs: here, priority: next,
-   role: "Frame-driven animation rules and a maps module for Remotion."}
-- {id: simpy-skill, name: SimPy skill (k-dense-ai/scientific-agent-skills), url: "https://github.com/k-dense-ai/scientific-agent-skills", layer: skills, licence: check, status: candidate, runs: here, priority: next,
-   role: "SimPy patterns (resources, containers, stores) for new process models."}
-- {id: anthropic-skills, name: anthropics/skills (frontend-design, docs), url: "https://github.com/anthropics/skills", layer: skills, licence: check, status: watch, runs: here, priority: later,
-   role: "Design discipline for the README site and overlays."}
-- {id: cl-skills, name: computational_Logistics skills, url: "https://github.com/Astheno-sphere/computational_Logistics/tree/main/skills", layer: skills, licence: MIT, status: tested, runs: here, priority: now, evidence: "skills/opt-model/SKILL.md",
-   role: "Sister repo: visual-narrative house style, vrp-solve cross-check pattern, knowledge-bank catalog of 1,800+ skills."}
-
-# ---------------- benchmarks / papers ----------------
-- {id: pdfplumber, name: pdfplumber, url: "https://github.com/jsvine/pdfplumber", layer: benchmarks, licence: MIT, status: tested, runs: here, priority: now, evidence: "offsim/intake/paper.py tests/test_intake.py requirements-intake.txt",
-   role: "Paper PDF -> page text + ruled tables -> page-referenced evidence for paper-extract (offsim paper)."}
-- {id: pypdf, name: pypdf, url: "https://github.com/py-pdf/pypdf", layer: benchmarks, licence: BSD-3-Clause, status: installed, runs: here, priority: later, evidence: "requirements-intake.txt",
-   role: "Declared, not yet called: PDF metadata and page splitting fallback for offsim/intake/paper.py (its docstring names it); pdfplumber does the extraction today."}
-- {id: grobid, name: GROBID, url: "https://github.com/kermitt2/grobid", layer: benchmarks, licence: Apache-2.0, status: candidate, runs: actions, priority: next,
-   role: "Structured paper parsing (sections, tables, references) as a Docker service on Actions; better than regex for intake."}
-- {id: ocrmypdf, name: OCRmyPDF (Tesseract), url: "https://github.com/ocrmypdf/OCRmyPDF", layer: benchmarks, licence: MPL-2.0, status: candidate, runs: actions, priority: later,
-   role: "Text layer for scanned papers before intake."}
-- {id: vrplib, name: vrplib, url: "https://github.com/PyVRP/VRPLIB", layer: benchmarks, licence: check, status: candidate, runs: here, priority: next,
-   role: "Read/write VRPLIB and Solomon instances; regression-test the adapter on known optima."}
-- {id: mirplib, name: MIRPLib.jl, url: "https://github.com/rafaelmartinelli/MIRPLib.jl", layer: benchmarks, licence: MIT, status: watch, runs: laptop, priority: later,
-   role: "Maritime inventory routing instances (Julia)."}
-- {id: nafstad-2020, name: "Nafstad et al. 2020, offshore helicopter flight scheduling (C&OR, CC BY)", url: "https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2722282", layer: benchmarks, licence: CC-BY-4.0, status: candidate, runs: here, priority: next,
-   role: "Norwegian shelf, heterogeneous fleet, multi-depot, multi-trip, synchronisation: needs OR-Tools CP-SAT or a MIP, not PyVRP alone."}
-- {id: lubnina-2024, name: "Lubnina & Kochetov 2024, periodic pickup-delivery helicopter routing (YUJOR)", url: "https://yujor.fon.bg.ac.rs/index.php/yujor/article/view/1297", layer: benchmarks, licence: check, status: watch, runs: here, priority: later,
-   role: "VNS with split demands; reports 5-10% cost reduction."}
-
-# ---------------- traffic ----------------
-- {id: barentswatch-ais, name: BarentsWatch AIS API, url: "https://www.barentswatch.no/", layer: traffic, licence: "NLOD-2.0 (check)", status: wired, runs: actions, priority: next, evidence: "offsim/traffic/barentswatch.py .github/workflows/fetch-world.yml",
-   role: "Live/recent AIS via OAuth2 (secrets BW_CLIENT_ID/BW_CLIENT_SECRET); endpoints unverified live."}
-
-# ---------------- benchmarks ----------------
-- {id: openalex-api, name: OpenAlex works API, url: "https://api.openalex.org", layer: benchmarks, licence: CC0-1.0, status: wired, runs: actions, priority: now, evidence: "offsim/feed/sources.py tests/test_feed.py .github/workflows/papers.yml",
-   role: "Paper feed (L6): search, author filters, abstracts; not yet run live."}
-- {id: crossref-api, name: Crossref REST API, url: "https://api.crossref.org", layer: benchmarks, licence: check, status: wired, runs: actions, priority: now, evidence: "offsim/feed/sources.py tests/test_feed.py",
-   role: "DOI metadata for the feed; not yet run live."}
-- {id: arxiv-api, name: arXiv API, url: "https://info.arxiv.org/help/api/index.html", layer: benchmarks, licence: check, status: wired, runs: actions, priority: next, evidence: "offsim/feed/sources.py tests/test_feed.py",
-   role: "Preprints for the feed; not yet run live."}
-- {id: nva-api, name: NVA (Norwegian research archive) API, url: "https://api.nva.unit.no", layer: benchmarks, licence: check, status: wired, runs: actions, priority: next, evidence: "offsim/feed/sources.py tests/test_feed.py",
-   role: "Norwegian publications incl. HiMolde; field names unverified live."}
-- {id: pocket-city, name: Pocket City skill (April Zhu), url: "https://april-zhu.com/pocketcity", layer: render, licence: MIT, status: tested, runs: here, priority: next, evidence: "third_party/pocket-city/LICENSE skills/pocket-diorama/SKILL.md docs/TESTLOG.md",
-   role: "Isometric hand-drawn diorama of a real 150-250 m plot from OSM (buildings, quays, boats, people, seasons, night occasions) as one offline HTML page. Vendored under third_party/pocket-city, wrapped by skills/pocket-diorama. Tested here on its bundled example only (offline build + headless render); a Norwegian place needs osm.json from Actions (Overpass blocked here). Establishing-shot visual, second visual language beside CAD linework."}
-- {id: iart-motion-design-skills, name: "iart motion-design-skills", url: "https://github.com/iart-ai/motion-design-skills", layer: render, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "Easing-curve library with exact cubic-beziers, shot composition (thirds, layers, safe areas per aspect), camera language. Read at b85e50c, rules absorbed into docs/VISUAL_DEFINITIONS.md; not vendored."}
-- {id: iart-data-animation-skills, name: "iart data-animation-skills", url: "https://github.com/iart-ai/data-animation-skills", layer: render, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "Chart and data animation rules (counters, bar-race, labelling, verify stills before encode). Read at 6570c0c, rules absorbed into docs/VISUAL_DEFINITIONS.md; not vendored."}
-- {id: iart-explainer-video-skills, name: "iart explainer-video-skills", url: "https://github.com/iart-ai/explainer-video-skills", layer: render, licence: MIT, status: candidate, runs: here, priority: now,
-   role: "Explainer structure, voice timing (about 2.3 words a second), whiteboard and isometric draw-on recipes (recipes unread). Read at 3c13a1b, rules absorbed into docs/VISUAL_DEFINITIONS.md; not vendored."}
-- {id: scenario-color-grade, name: "Scenario video colour grade", url: "https://github.com/scenario-labs/skills", layer: render, licence: "MIT", status: tested, runs: here, priority: now, evidence: "third_party/scenario-video-color-grade/LICENSE docs/TESTLOG.md",
-   role: "Deterministic grade: numpy writes 33^3 .cube LUTs (21 looks), ffmpeg lut3d applies them. Vendored untouched. Tested here on the Irina baseline frame; finding in docs/VISUAL_DEFINITIONS.md section 11."}
-- {id: claude-animation-skills, name: "claude-animation-skills (3 skills)", url: "https://github.com/artemnovitckii/claude-animation-skills", layer: render, licence: "MIT", status: candidate, runs: here, priority: now,
-   role: "HyperFrames templates for a line graph, a 3D map route and an exploded view; vendored untouched under third_party/claude-animation-skills, not yet run. Review build.py before running."}
-- {id: video-shotcraft, name: "video-shotcraft (rules only)", url: "https://github.com/Vincentwei1021/video-shotcraft", layer: render, licence: "Apache-2.0", status: candidate, runs: here, priority: now,
-   role: "Camera, pacing and text-floor rules (124 shot cards). Paraphrased in docs/VISUAL_DEFINITIONS.md; nothing vendored."}
-- {id: openmotion-method, name: "openmotion (method only)", url: "https://github.com/nexu-io/openmotion", layer: render, licence: "Apache-2.0", status: watch, runs: here, priority: now,
-   role: "Reference video to shot list method (measure, name, rebuild). 215 MB app, v0.1, needs API keys; we keep our own tools/reference_study.py and read its method only."}
-- {id: raea-lints, name: "raea (lint list only)", url: "https://github.com/shinyobjectz/raea", layer: render, licence: "FSL-1.1-ALv2", status: watch, runs: here, priority: now,
-   role: "Source-available, not open source: cannot be vendored. Only its check list (clipped text, contrast, unsafe areas, freezes, loudness) is a pointer."}
-- {id: claude-eyes-video, name: "claude-eyes (moritzkremb): local video indexing and editing DNA", url: "https://github.com/moritzkremb/claude-eyes", layer: render, licence: "MIT", status: tested, runs: here, priority: now, evidence: "skills/reference-eyes/SKILL.md docs/TESTLOG.md",
-   role: "Index a clip, contact sheets, shot detection, OCR, palette, measured editing DNA, crops, ours-vs-reference compare. Installed from pinned commit a540961, not vendored. Tested here on our psv_section clip. Reference videos are studied, never committed."}
-- {id: claude-eyes-playwright, name: "claude-eyes (ridxm): Playwright MCP for UI checks", url: "https://github.com/ridxm/claude-eyes", layer: render, licence: "MIT", status: watch, runs: here, priority: later,
-   role: "Headless Chromium screenshots, console and network for frontend checks. Overlaps Claude in Chrome and the HyperFrames check/preview; Chrome exists here (/usr/bin/google-chrome). Not installed."}
-- {id: claude-eyes-mac, name: "claude-eyes (afrid1997): Mac screen and camera MCP", url: "https://github.com/afrid1997/claude-eyes", layer: render, licence: "MIT", status: watch, runs: laptop, priority: later,
-   role: "macOS only; the owner's laptop is Windows, so unusable. Desktop control comes from the Claude desktop app's computer use. Not installed."}
+- id: kartverket-stedsnavn
+  name: Kartverket place names API (stedsnavn)
+  url: https://ws.geonorge.no/stedsnavn/v1/
+  layer: world
+  licence: CC-BY-4.0
+  status: wired
+  runs: actions
+  priority: now
+  evidence: offsim/worlds/place.py tests/test_place.py .github/workflows/fetch-world.yml
+  role: Any Norwegian place name -> centre + bbox for a world (fetch-world --place); unverified live.
+- id: networkx
+  name: NetworkX
+  url: https://github.com/networkx/networkx
+  layer: world
+  licence: BSD-3-Clause
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/worlds/roads.py tests/test_road.py
+  role: Road graph (oneway, maxspeed, Dijkstra) for land logistics; engine road.
+- id: xarray-spatial
+  name: xarray-spatial
+  url: https://github.com/makepath/xarray-spatial
+  layer: world
+  licence: MIT
+  status: installed
+  runs: here
+  priority: next
+  evidence: requirements-graphics.txt
+  role: Hillshade, slope, viewshed for landscape panels (Abhinav-style terrain).
+- id: geofabrik-norway
+  name: Geofabrik Norway OSM extract
+  url: https://download.geofabrik.de/europe/norway.html
+  layer: world
+  licence: ODbL-1.0
+  status: wired
+  runs: actions
+  priority: now
+  evidence: offsim/worlds/fetch_world.py offsim/worlds/osm.py .github/workflows/fetch-world.yml
+  role: Full OSM for quays, ferry routes, roads, buildings, helipads (fetch-world --osm).
+- id: pyrosm
+  name: pyrosm
+  url: https://github.com/HTenkanen/pyrosm
+  layer: world
+  licence: MIT
+  status: tested
+  runs: actions
+  priority: now
+  evidence: offsim/worlds/osm.py tests/test_osm.py
+  role: Reads .osm.pbf into GeoDataFrames; post-processing tested, live pbf read pending first Actions run.
+- id: osmnx
+  name: OSMnx
+  url: https://github.com/gboeing/osmnx
+  layer: world
+  licence: MIT
+  status: installed
+  runs: here
+  priority: next
+  evidence: requirements-gis.txt
+  role: Declared; roads use plain networkx from OSM GeoJSON (offsim/worlds/roads.py) because osmnx adds nothing offline. Keep
+    for street-network stats.
+- id: osm-coastline
+  name: OpenStreetMap coastline via Overpass
+  url: https://overpass-api.de
+  layer: world
+  licence: ODbL-1.0
+  status: tested
+  runs: actions
+  priority: now
+  evidence: offsim/worlds/fetch_world.py docs/TESTLOG.md
+  role: Land polygons for every world (offsim/worlds/fetch_world.py + coast.py).
+- id: sodir-factmaps
+  name: Norwegian Offshore Directorate FactMaps (WGS84 FeatureServer)
+  url: https://factmaps.sodir.no/api/rest/services/Factmaps/FactMapsWGS84/FeatureServer
+  layer: world
+  licence: NLOD-2.0
+  status: wired
+  runs: actions
+  priority: now
+  evidence: offsim/worlds/fetch_world.py offsim/worlds/north-sea-stavanger.yaml
+  role: Installations, fields, pipelines, wells on the Norwegian shelf; synced daily. Credit 'Norwegian Offshore Directorate'.
+- id: kartverket-depth
+  name: Kartverket Sjøkart – Dybdedata
+  url: https://data.norge.no/en/datasets/48cc18ef-1317-3ddd-9ca4-a06d8ffa0196
+  layer: world
+  licence: open (Kartverket terms)
+  status: manual
+  runs: laptop
+  priority: next
+  role: Depth areas and contours; not approved for navigation. Lanes and seabed relief.
+- id: ngu-oslofjord-1m
+  name: NGU bathymetry Oslofjorden 1 m grid
+  url: https://www.geonorge.no/geonetworktest/srv/api/records/80321d12-119e-4d0c-886b-4b087843b688
+  layer: world
+  licence: check
+  status: manual
+  runs: laptop
+  priority: later
+  role: High-resolution seabed for inner Oslofjord hero shots.
+- id: kystverket-routes
+  name: Kystverket reference routes for navigation
+  url: https://data.norge.no/en/datasets/00014e4a-0be4-3fac-868c-ede03b09ce5c/reference-routes-for-navigation
+  layer: world
+  licence: NLOD-2.0
+  status: manual
+  runs: actions
+  priority: next
+  role: Fairway graph so vessels follow lanes, not straight lines.
+- id: searoute-py
+  name: searoute-py
+  url: https://github.com/genthalili/searoute-py
+  layer: world
+  licence: Apache-2.0
+  status: tested
+  runs: here
+  priority: later
+  evidence: offsim/traffic/searoute_adapter.py tests/test_searoute.py coordination/reports/A2.md
+  role: 'Shortest global sea route for long-haul legs, behind the (legs, dist_m, time_s) contract. Coarse (about 20 km lane
+    mesh, no land input): a cross-check on SeaGraph, never a replacement. Measured 18 to 34 percent longer than SeaGraph on
+    two North Sea pairs (docs/ENGINES.md). Apache-2.0, imported.'
+- id: osm-ship-routing
+  name: OpenStreetMap-Ship-Routing
+  url: https://github.com/sibmr/OpenStreetMap-Ship-Routing
+  layer: world
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: Ocean routing graph built from OSM; reference for our own lane graph.
+- id: entur-vehicle-positions
+  name: Entur Vehicle Positions API
+  url: https://api.entur.io/realtime/v2/vehicles/graphql
+  layer: traffic
+  licence: 'open (credit Source: Entur AS)'
+  status: wired
+  runs: actions
+  priority: next
+  evidence: offsim/transit/entur.py offsim/transit/observed.py .github/workflows/entur-realtime.yml tests/test_entur.py
+  role: Observed bus/ferry positions and delays (the AIS of public transport); gate 4c compares schedule replay vs reality.
+- id: entur-journey-planner
+  name: Entur Journey Planner API
+  url: https://api.entur.io/journey-planner/v3/graphql
+  layer: traffic
+  licence: 'open (credit Source: Entur AS)'
+  status: wired
+  runs: actions
+  priority: later
+  evidence: offsim/transit/entur.py tests/test_entur.py
+  role: Departures per stop place; journey planning for worker-commute scenarios.
+- id: entur-gtfs
+  name: Entur national aggregated GTFS
+  url: https://developer.entur.org/stops-and-timetable-data
+  layer: traffic
+  licence: NLOD-2.0
+  status: wired
+  runs: actions
+  priority: now
+  evidence: offsim/transit/gtfs.py offsim/engines/gtfs_engine.py offsim/worlds/fetch_world.py tests/test_transit.py
+  role: 'Every bus, ferry, train and tram timetable in Norway; clipped per world, replayed as contract agents (engine gtfs).
+    Credit: Source: Entur.'
+- id: datashader
+  name: Datashader
+  url: https://github.com/holoviz/datashader
+  layer: traffic
+  licence: BSD-3-Clause
+  status: installed
+  runs: here
+  priority: next
+  evidence: requirements-graphics.txt
+  role: 'Declared, not yet called: render millions of AIS positions as density for map panels (wire into an AIS density shot
+    or drop).'
+- id: gtfs-kit
+  name: GTFS Kit
+  url: https://github.com/mrcagney/gtfs_kit
+  layer: traffic
+  licence: MIT
+  status: installed
+  runs: here
+  priority: later
+  evidence: requirements-graphics.txt
+  role: Independent GTFS analysis to cross-check offsim.transit KPIs.
+- id: r5py
+  name: r5py (Conveyal R5)
+  url: https://github.com/r5py/r5py
+  layer: traffic
+  licence: MIT or GPL-3.0
+  status: installed
+  runs: actions
+  priority: later
+  evidence: requirements-graphics.txt
+  role: 'Declared, not yet called (Actions only): multimodal travel-time matrices (walk+bus+ferry); downloads the R5 jar on
+    first use. Wire on Actions or drop.'
+- id: kystverket-hais
+  name: Kystverket Historic AIS (HAIS)
+  url: https://hais.kystverket.no/
+  layer: traffic
+  licence: open
+  status: manual
+  runs: browser
+  priority: now
+  role: Order PSV/ferry tracks by area, time, ship type; GeoParquet link. Validates speeds, port times, route shapes.
+- id: pyais
+  name: pyais
+  url: https://github.com/M0r13n/pyais
+  layer: traffic
+  licence: MIT
+  status: tested
+  runs: here
+  priority: later
+  evidence: offsim/traffic/ais.py tests/test_ais_decode.py tests/fixtures/ais/synthetic_nmea.txt tests/fixtures/ais/make_fixture.py
+    coordination/reports/A2.md
+  role: Decodes raw NMEA AIS (types 1/2/3 position, 5 static, multipart) into the HAIS-shaped table and contract trajectory;
+    every rejected line is reported. Offline-proven on synthetic sentences; the live feed is unproven. MIT, imported.
+- id: movingpandas
+  name: MovingPandas
+  url: https://github.com/movingpandas/movingpandas
+  layer: traffic
+  licence: BSD-3-Clause
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/traffic/ais.py tests/test_traffic.py
+  role: Trajectory cleaning, stop detection, speed profiles; compares AIS with our contract rows.
+- id: aisdb
+  name: AISdb (Dalhousie MERIDIAN)
+  url: https://pypi.org/project/aisdb/
+  layer: traffic
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: SQLite AIS store with cleaning, interpolation, depth/shore joins; heavy if HAIS GeoParquet suffices.
+- id: danish-ais-datasets
+  name: Datasets of AIS trajectories from Danish waters
+  url: https://github.com/KristofferOlesen/Datasets-of-AIS-Trajectories-from-Danish-Waters
+  layer: traffic
+  licence: BSD-3-Clause
+  status: watch
+  runs: here
+  priority: later
+  role: Ready filtered AIS sets for testing trajectory code without ordering data.
+- id: metocean-api
+  name: metocean-api (MET Norway)
+  url: https://github.com/MET-OM/metocean-api
+  layer: metocean
+  licence: LGPL-2.1-or-later (v1.1.14 metadata; imported lazily, unmodified, never vendored)
+  status: wired
+  runs: actions
+  priority: next
+  evidence: offsim/worlds/metocean_api.py tests/test_metocean_api.py tests/fixtures/metocean/make_fixtures.py docs/ENGINES.md
+  role: 'NORA3 wave + wind point series (NORA3_wave_sub, NORA3_wind_sub at 10 m) behind offsim.worlds.metocean_api: one request
+    per product-month, each in a killable subprocess, atomic files, manifest, resume. WIRED, NOT TESTED LIVE: proven offline
+    against synthetic fixtures (its real code path, URLs served from disk); thredds.met.no is blocked here. Promote to tested
+    after the first live bergen-ncs run is logged in docs/TESTLOG.md. Note: it rejects start/end with a time part for the
+    *_sub products (''YYYY-MM-DD'' only), so offsim.weather.fetch.point_series with ISO times fails.'
+- id: metocean-stats
+  name: metocean-stats (MET Norway)
+  url: https://github.com/MET-OM/metocean-stats
+  layer: metocean
+  licence: 'MIT, but it requires lmoments3 (GPL-3.0) and pydap: separate process only, never imported in-process'
+  status: wired
+  runs: actions
+  priority: later
+  evidence: offsim/worlds/metocean_api.py tests/test_metocean_api.py docs/ENGINES.md
+  role: 'Hs weather-window statistics per winter (stats.general.weather_window_length) run in a CHILD process by `python -m
+    offsim.worlds.metocean_api stats`, as a cross-check on the fetched series; not an input to any run. WIRED: ran offline
+    on fixture series only, not on real NORA3. Do not install it in the fetch environment: it pulls pydap, which can change
+    xarray''s OPeNDAP engine choice.'
+- id: met-oceanforecast
+  name: MET Norway oceanforecast API
+  url: https://api.met.no/doc/oceanforecast/datamodel
+  layer: metocean
+  licence: CC-BY-4.0 (MET terms)
+  status: candidate
+  runs: actions
+  priority: later
+  role: Forecast Hs, wave direction, currents for live-looking scenarios.
+- id: copernicusmarine
+  name: Copernicus Marine Toolbox
+  url: https://github.com/mercator-ocean/copernicus-marine-toolbox
+  layer: metocean
+  licence: check
+  status: candidate
+  runs: actions
+  priority: later
+  role: Subset currents/waves (NetCDF/Zarr) beyond the Nordic domain; needs free login.
+- id: opendrift
+  name: OpenDrift (MET Norway)
+  url: https://github.com/OpenDrift/opendrift
+  layer: metocean
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: Drift of objects/spills; a different video genre (emergency response logistics).
+- id: ampl
+  name: AMPL (amplpy) with HiGHS/CBC
+  url: https://ampl.com
+  layer: solver
+  licence: proprietary (academic licence); amplpy BSD-3
+  status: wired
+  runs: actions
+  priority: next
+  evidence: offsim/solve/ampl_adapter.py offsim/solve/ampl/cvrp.mod tests/test_ampl.py .github/workflows/solve.yml
+  role: Exact models from .mod files on Actions (secret AMPL_LICENSE_UUID); Pyomo twin cross-checks.
+- id: pyvrp
+  name: PyVRP
+  url: https://github.com/PyVRP/PyVRP
+  layer: solver
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/solve/pyvrp_adapter.py offsim/solve/pyvrp_solver.py tests/test_opt_model.py tests/test_engines_core.py
+  role: State-of-the-art HGS for CVRP/VRPTW/PDP/multi-depot/multi-trip. Wrapped in offsim/solve/pyvrp_adapter.py.
+- id: opt-model
+  name: opt-model (Pyomo + HiGHS)
+  url: https://github.com/Astheno-sphere/computational_Logistics/tree/main/skills/opt-model
+  layer: solver
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: skills/opt-model/scripts/models.py offsim/solve/pyomo_solver.py tests/test_opt_model.py tests/test_engines_core.py
+  role: Exact MIPs from papers; certifies heuristic plans on small instances (test_opt_model.py).
+- id: whelp
+  name: whelp (WFPPP weekly-helicopter solver
+  ours): null
+  url: https://github.com/Astheno-sphere/offshore_simulations/tree/main/offsim/solve/whelp.py
+  layer: solver
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/solve/whelp.py offsim/solve/ampl/whelp.mod tests/test_whelp.py offsim/papers/irinagribkovskaia-2025-tactical-helicopter/scenario.yaml
+  role: 'Weekly helicopter program (WFPPP) from Gribkovskaia & Slettemark 2025: flight generation + two-stage decomposition
+    (Stage 1 levelling, Stage 2 start times, Pyomo + HiGHS); solver ''whelp''.'
+- id: ortools
+  name: Google OR-Tools
+  url: https://github.com/google/or-tools
+  layer: solver
+  licence: Apache-2.0
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/solve/ortools_solver.py offsim/solve/ortools_worker.py tests/test_ortools.py offsim/papers/_templates/pdp/scenario.yaml
+  role: 'Solver ''ortools'' (routing library, pip wheel 9.15, runs offline): CVRP, VRPTW and PDP (Problem.pairs: AddPickupAndDelivery,
+    same vehicle, pickup strictly before delivery, load in [0, cap]). Second independent routing solver: matches PyVRP and
+    the exact Pyomo optimum on the demo CVRP and on the VRPTW test (tests/test_ortools.py). Runs in a subprocess because ortools
+    and highspy clash on HiGHS symbols in one interpreter. CP-SAT scheduling (helicopter synchronisation) is not wrapped yet.'
+- id: alns
+  name: ALNS (N-Wouda)
+  url: https://github.com/N-Wouda/ALNS
+  layer: solver
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: next
+  role: 'Adaptive large neighbourhood search framework: re-implement a paper''s metaheuristic faithfully when PyVRP cannot
+    express it.'
+- id: vroom
+  name: VROOM
+  url: https://github.com/VROOM-Project/vroom
+  layer: solver
+  licence: BSD-2-Clause
+  status: watch
+  runs: here
+  priority: later
+  role: Fast C++ VRP engine with JSON API; good for big instances and quick baselines.
+- id: timefold
+  name: Timefold Solver
+  url: https://github.com/TimefoldAI/timefold-solver
+  layer: solver
+  licence: Apache-2.0
+  status: watch
+  runs: laptop
+  priority: later
+  role: Java/Kotlin planning engine (vehicle routing, crew rostering); if a paper needs rich scheduling.
+- id: jsprit
+  name: jsprit
+  url: https://github.com/graphhopper/jsprit
+  layer: solver
+  licence: Apache-2.0
+  status: watch
+  runs: laptop
+  priority: later
+  role: Java toolkit for rich VRPs; reference implementation in older papers.
+- id: rl4co
+  name: RL4CO
+  url: https://github.com/ai4co/rl4co
+  layer: solver
+  licence: MIT
+  status: watch
+  runs: actions
+  priority: later
+  role: Learned routing heuristics; for papers that use RL.
+- id: weather-routing-tool
+  name: 52North WeatherRoutingTool
+  url: https://github.com/52North/WeatherRoutingTool
+  layer: weather-routing
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: Fuel-optimal routes through weather; MIT so it can sit in our pipeline.
+- id: visir2
+  name: VISIR-2
+  url: https://zenodo.org/records/15497175
+  layer: weather-routing
+  licence: GPL
+  status: watch
+  runs: here
+  priority: later
+  role: Graph-search weather routing with currents/waves/wind (GMD 2024). Separate process only.
+- id: simroute
+  name: SIMROUTE
+  url: https://github.com/ManelGrifoll/SIMROUTE
+  layer: weather-routing
+  licence: GPL
+  status: watch
+  runs: here
+  priority: later
+  role: A* weather routing with CMEMS (Ocean Engineering 2022). Separate process only.
+- id: weather-routing-benchmark
+  name: weather-routing-benchmark
+  url: https://github.com/AhmedAredah/weather-routing-benchmark
+  layer: weather-routing
+  licence: CC-BY-4.0
+  status: watch
+  runs: here
+  priority: later
+  role: Instance-matched benchmark for weather-routing papers.
+- id: taichi
+  name: Taichi Lang
+  url: https://github.com/taichi-dev/taichi
+  layer: simulation
+  licence: Apache-2.0
+  status: installed
+  runs: here
+  priority: next
+  evidence: requirements-physics.txt
+  role: 'Declared, not yet called: optional accelerated backend for the 2D section fluid solver; offsim/physics/fluid2d.py
+    runs in numpy. Wire the backend or drop.'
+- id: phiflow
+  name: PhiFlow
+  url: https://github.com/tum-pbs/PhiFlow
+  layer: simulation
+  licence: MIT
+  status: installed
+  runs: here
+  priority: next
+  evidence: requirements-physics.txt
+  role: Differentiable fluid solver; reference to validate our stable-fluids section solver.
+- id: capytaine
+  name: Capytaine (BEM hydrodynamics)
+  url: https://github.com/capytaine/capytaine
+  layer: simulation
+  licence: GPL-3.0
+  status: candidate
+  runs: here
+  priority: later
+  role: 'Vessel RAOs from hull geometry for physical heave/roll in the section view; GPL: separate process only.'
+- id: openclsim
+  name: OpenCLSim (TU Delft
+  Deltares: null
+  Van Oord): null
+  url: https://github.com/TUDelft-CITG/OpenCLSim
+  layer: simulation
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/engines/openclsim_adapter.py tests/test_engines_core.py tests/test_engine_crosscheck.py
+  role: Vessel logistics under weather windows; engine 'openclsim', cross-checked against the SimPy replay.
+- id: air
+  name: air (weather-gated helicopter engine
+  ours): null
+  url: https://github.com/Astheno-sphere/offshore_simulations/tree/main/offsim/engines/air_engine.py
+  layer: simulation
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/engines/air_engine.py tests/test_whelp.py
+  role: 'Weather-gated helicopter engine: cancels flights past the wind limit, rebooks into remaining weekly slack, reports
+    unmet; engine ''air''. Monday storm on the solved Florø program: 2 cancelled, 1 rebooked, 1 unmet.'
+- id: opentnsim
+  name: OpenTNSim (TU Delft)
+  url: https://github.com/TUDelft-CITG/OpenTNSim
+  layer: simulation
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: Waterway/port traffic networks on top of OpenCLSim; fairway congestion, locks, energy.
+- id: simpy
+  name: SimPy
+  url: https://gitlab.com/team-simpy/simpy
+  layer: simulation
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/sim/replay.py tests/test_offsim.py
+  role: 'Discrete-event core of offsim/sim/replay.py: berths, helidecks, time windows.'
+- id: salabim
+  name: salabim
+  url: https://github.com/salabim/salabim
+  layer: simulation
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: pip-installed once in a session, not in a manifest. DES with built-in 2D/3D animation and video export; quick explainer
+    clips of queues at a base.
+- id: mesa
+  name: Mesa
+  url: https://github.com/projectmesa/mesa
+  layer: simulation
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: Agent-based models (crew, workers, fleets with behaviour).
+- id: fossen-pvs
+  name: PythonVehicleSimulator (Fossen)
+  url: https://github.com/cybergalactic/PythonVehicleSimulator
+  layer: simulation
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: 'Physical OSV model (supply.py, L=76.2 m, thrusters): DP and approach times when a paper needs them.'
+- id: port-simulation
+  name: port-simulation (spartalab)
+  url: https://github.com/spartalab/port-simulation
+  layer: simulation
+  licence: MIT
+  status: watch
+  runs: here
+  priority: later
+  role: DES of a port; reference for supply-base quay modelling.
+- id: wombat
+  name: WOMBAT (NREL)
+  url: https://github.com/NLRWindSystems/WOMBAT
+  layer: offshore-energy
+  licence: Apache-2.0
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/engines/wombat_adapter.py tests/test_wind_engines.py
+  role: SimPy O&M simulation of offshore wind farms (CTVs, failures, weather); validated vs Dinwoodie and IEA Task 26. Ready
+    source of O&M vessel scenarios.
+- id: orbit
+  name: ORBIT (NREL)
+  url: https://github.com/WISDEM/ORBIT
+  layer: offshore-energy
+  licence: Apache-2.0
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/engines/orbit_adapter.py tests/test_wind_engines.py
+  role: SimPy installation logistics of offshore wind (WTIV, feeders, port cranes, weather delays) — sustainable-energy logistics
+    videos.
+- id: waves-nrel
+  name: WAVES (offshore wind lifecycle)
+  url: https://github.com/NatLabRockies/WAVES
+  layer: offshore-energy
+  licence: Apache-2.0
+  status: watch
+  runs: here
+  priority: later
+  role: Lifecycle wrapper combining installation and O&M models.
+- id: openbridge-oicl
+  name: OpenBridge web components
+  url: https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents
+  layer: design
+  licence: check
+  status: candidate
+  runs: here
+  priority: later
+  role: 'Maritime bridge UI design system (Norwegian Ocean Industries Concept Lab): instrument-style overlays that read ''offshore''
+    at a glance.'
+- id: cetos
+  name: cetos (RISE Maritime)
+  url: https://github.com/RISE-Maritime/cetos
+  layer: emissions
+  licence: check
+  status: candidate
+  runs: here
+  priority: next
+  role: 'Fuel per IMO Fourth GHG Study, batteries/hydrogen/hybrid systems, AIS to voyage profiles: CO2 per plan, electric
+    PSV what-ifs.'
+- id: poeminv
+  name: poeminv (Navisense)
+  url: https://pypi.org/project/poeminv/
+  layer: emissions
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: Port emission inventories from tracks (transit, manoeuvring, hotelling).
+- id: skia-python
+  name: skia-python
+  url: https://github.com/kyamagu/skia-python
+  layer: render
+  licence: BSD-3-Clause
+  status: tested
+  runs: here
+  priority: next
+  evidence: requirements-graphics.txt offsim/cinema/draw.py tests/test_draw.py
+  role: Print-grade anti-aliased vector strokes for section and map panels (replaces PIL drawing). Wrapped by offsim.cinema.draw.Canvas
+    / draw_prims.
+- id: inter-font
+  name: Inter 4.1 (static TTFs)
+  url: https://github.com/rsms/inter
+  layer: assets
+  licence: OFL-1.1
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/assets/fonts/OFL.txt offsim/assets/fonts/Inter-Regular.ttf offsim/cinema/look.py tests/test_draw.py
+  role: One open geometric sans (Regular, Medium, SemiBold, Bold) for headlines, decks and kickers (rule 17); look.FONTS /
+    font_path; drawn by Canvas.text.
+- id: deckgl
+  name: deck.gl (TripsLayer, IconLayer, ScenegraphLayer)
+  url: https://github.com/visgl/deck.gl
+  layer: render
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/render_deck/package.json offsim/render_deck/src/app.js .github/workflows/tests.yml
+  role: 2.5D animated trails, sprite billboards that flip with heading, glTF models oriented by course; headless Chrome +
+    SwiftShader works here (offsim/render_deck).
+- id: lonboard
+  name: lonboard
+  url: https://github.com/developmentseed/lonboard
+  layer: render
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: deck.gl from Python/Jupyter with TripsLayer from MovingPandas; interactive exploration.
+- id: keplergl
+  name: kepler.gl
+  url: https://github.com/keplergl/kepler.gl
+  layer: render
+  licence: MIT
+  status: watch
+  runs: browser
+  priority: later
+  role: Drag-and-drop exploration of trajectories before scripting a video.
+- id: blender-bpy
+  name: Blender as Python module (bpy 5.2)
+  url: https://pypi.org/project/bpy/
+  layer: render
+  licence: GPL
+  status: tested
+  runs: actions
+  priority: later
+  evidence: offsim/assets/models/make_models.py docs/TESTLOG.md
+  role: 'Low-poly 3D hero shots. Here: Workbench 1.4 s, Cycles 4 s per 640x360 frame. Separate process.'
+- id: cadquery
+  name: CadQuery
+  url: https://github.com/CadQuery/cadquery
+  layer: render
+  licence: Apache-2.0
+  status: tested
+  runs: here
+  priority: now
+  evidence: requirements-cad.txt offsim/assets/cad/marine.py offsim/assets/cad/air.py offsim/assets/cad/land.py tests/test_cad_marine_air.py
+    tests/test_cad_land.py tests/test_cad_drawing.py
+  role: 'CAD kernel for offsim/assets/cad: exact solids (PSV, S-92, bus, train, person, tree, building) + OpenCASCADE HLR
+    linework for the films.'
+- id: build123d
+  name: build123d
+  url: https://github.com/gumyr/build123d
+  layer: render
+  licence: Apache-2.0
+  status: installed
+  runs: here
+  priority: next
+  evidence: requirements-cad.txt
+  role: 'Declared, not yet called: builder API on the same OpenCASCADE kernel. offsim/assets/cad accepts its shapes (drawing.py)
+    but the asset modules use CadQuery only. Install order matters: build123d pulls cadquery-ocp-novtk, which breaks CadQuery
+    VTK; reinstall cadquery-ocp afterwards.'
+- id: cad-sprite-sheet
+  name: CAD sprite sheet (Nordlys N1 builders)
+  url: https://github.com/Astheno-sphere/offshore_simulations
+  layer: render
+  licence: own work (generated solids)
+  status: tested
+  runs: here
+  priority: now
+  evidence: tools/cad_sprites.py offsim/assets/cad/sheet.py offsim/assets/cad/air_sprite.py offsim/assets/cad/land_sprite.py
+    offsim/assets/cad/marine_film.py tests/test_cad_sprites.py tests/test_cad_assets.py
+  role: 'Orthographic sprite sheet (S-92, FRAM 701 bus) and the gale film''s CAD PSV profile, drawn from the same solids through
+    OpenCASCADE HLR and skia. Registered as psv_v10, s92_sprite, bus_sprite (all-assumed dims, distinct from the sourced psv/s92/bus).
+    Regenerate: python tools/cad_sprites.py.'
+- id: cadquery-ocp
+  name: cadquery-ocp (OpenCASCADE bindings)
+  url: https://github.com/CadQuery/OCP
+  layer: render
+  licence: Apache-2.0 (bindings to OpenCASCADE, LGPL-2.1 with exception, dynamically linked)
+  status: tested
+  runs: here
+  priority: now
+  evidence: requirements-cad.txt offsim/assets/cad/drawing.py tests/test_cad_drawing.py
+  role: 'Python bindings to the OpenCASCADE kernel: the HLRBRep_Algo hidden-line projection in offsim/assets/cad/drawing.py.'
+- id: blendergis
+  name: BlenderGIS
+  url: https://github.com/domlysz/BlenderGIS
+  layer: render
+  licence: GPL-3.0
+  status: candidate
+  runs: laptop
+  priority: later
+  role: Import DEM, shapefiles, OSM into Blender.
+- id: ffmpeg
+  name: FFmpeg
+  url: https://ffmpeg.org
+  layer: video
+  licence: LGPL/GPL
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/render_deck/render.py offsim/motion/story.py docs/TESTLOG.md
+  role: Frames to H.264 (veryfast preset).
+- id: remotion
+  name: Remotion
+  url: https://github.com/remotion-dev/remotion
+  layer: video
+  licence: Remotion licence (free for individuals/small teams)
+  status: tested
+  runs: here
+  priority: later
+  evidence: docs/TESTLOG.md
+  role: React video; works here with system Chrome. Secondary to HyperFrames (Apache-2.0, no company-licence question) for
+    cards.
+- id: manim
+  name: Manim Community
+  url: https://github.com/ManimCommunity/manim
+  layer: video
+  licence: MIT
+  status: tested
+  runs: here
+  priority: next
+  evidence: offsim/motion/story.py docs/TESTLOG.md
+  role: 'Animated maths (LaTeX objective and constraints) as the intro before the map. Tested here (0.22): needs apt libpango1.0-dev
+    + dvisvgm, then pip install manim.'
+- id: kenney-watercraft
+  name: Kenney Watercraft Kit
+  url: https://kenney-assets.itch.io/watercraft-kit
+  layer: assets
+  licence: CC0
+  status: candidate
+  runs: laptop
+  priority: next
+  role: '45+ low-poly boats/ships in glTF for model mode. itch.io is blocked here: download on a laptop, commit the .glb files
+    you use under offsim/assets/models/ (CC0).'
+- id: quaternius-ships
+  name: Quaternius LowPoly Ship Pack
+  url: https://opengameart.org/content/lowpoly-ship-pack
+  layer: assets
+  licence: CC0
+  status: candidate
+  runs: here
+  priority: later
+  role: Additional CC0 ships in the same visual register.
+- id: polyhaven
+  name: Poly Haven
+  url: https://polyhaven.com
+  layer: assets
+  licence: CC0
+  status: watch
+  runs: here
+  priority: later
+  role: CC0 HDRIs and textures for sea/sky lighting in Blender.
+- id: fluentui-emoji
+  name: Microsoft Fluent Emoji (3D style)
+  url: https://github.com/microsoft/fluentui-emoji
+  layer: assets
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/assets/sprites/LICENSE-fluentui-emoji.txt tests/test_sealanes_assets.py
+  role: Cartoony 3D-look PNG sprites for agents (ship, ferry, helicopter, boats, worker, trucks...). 18 vendored in offsim/assets/sprites
+    with licence; raw.githubusercontent is reachable here for more.
+- id: fluentui-emoji-animated
+  name: Fluent Emoji Animated
+  url: https://github.com/microsoft/fluentui-emoji-animated
+  layer: assets
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: Animated versions (spinning rotor, waves) for title cards and Remotion overlays.
+- id: offsim-models
+  name: offsim low-poly glTF models (ours)
+  url: https://github.com/Astheno-sphere/offshore_simulations/tree/main/offsim/assets/models
+  layer: assets
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/assets/models/psv.glb tests/test_sealanes_assets.py
+  role: PSV, ferry, platform with helideck and flare, wind turbine; generated by make_models.py with bpy here; rendered by
+    ScenegraphLayer.
+- id: noto-emoji-svg
+  name: Noto Color Emoji (SVG)
+  url: https://github.com/adobe-fonts/noto-emoji-svg
+  layer: assets
+  licence: Apache-2.0 / OFL-1.1
+  status: candidate
+  runs: here
+  priority: later
+  role: Flat cartoony vector emoji (ship, helicopter, worker) when vector sprites are needed at any size.
+- id: openmoji
+  name: OpenMoji
+  url: https://github.com/hfg-gmuend/openmoji
+  layer: assets
+  licence: CC-BY-SA-4.0
+  status: watch
+  runs: here
+  priority: later
+  role: 'Open line-art emoji; share-alike: derivative sprite sheets must carry the same licence.'
+- id: tabler-icons
+  name: Tabler Icons
+  url: https://github.com/tabler/tabler-icons
+  layer: assets
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: 6,200 line icons (ship, helicopter, anchor, wind, fuel) for legends and UI overlays.
+- id: iconify
+  name: Iconify
+  url: https://github.com/iconify/iconify
+  layer: assets
+  licence: MIT
+  status: watch
+  runs: here
+  priority: later
+  role: One API over 200k+ icons (Noto, Twemoji, Material...); check each icon set's own licence.
+- id: kenney-mirror
+  name: Kenney asset pack mirror (GitHub)
+  url: https://github.com/iwenzhou/kenney
+  layer: assets
+  licence: CC0-1.0
+  status: candidate
+  runs: here
+  priority: later
+  role: Kenney assets on GitHub, reachable via raw downloads here; verify the pack contains the watercraft glTF before relying
+    on it.
+- id: gltf-cc0-samples
+  name: CC0 glTF sample assets
+  url: https://github.com/Kibsgaard/gltf-sample-assets
+  layer: assets
+  licence: CC0-1.0
+  status: watch
+  runs: here
+  priority: later
+  role: Test models for the glTF pipeline.
+- id: pyvista
+  name: PyVista
+  url: https://github.com/pyvista/pyvista
+  layer: render
+  licence: MIT
+  status: tested
+  runs: here
+  priority: later
+  evidence: docs/TESTLOG.md
+  role: 'Off-screen VTK rendering works here (run by hand, docs/TESTLOG.md; not imported by repo code yet): inspect glTF models,
+    seabed meshes from depth grids, 3D stills without a browser.'
+- id: hyperframes
+  name: HyperFrames (HeyGen)
+  url: https://github.com/heygen-com/hyperframes
+  layer: motion
+  licence: Apache-2.0
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/motion/package.json offsim/motion/story.py docs/TESTLOG.md
+  role: 'HTML + GSAP compositions -> deterministic MP4; agent skills; lint/check gate. Our KPI cards (offsim/motion). Here:
+    needs HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome and GSAP served locally (CDN blocked).'
+- id: gsap
+  name: GSAP (GreenSock)
+  url: https://github.com/greensock/GSAP
+  layer: motion
+  licence: GreenSock standard no-charge licence (not OSI)
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/motion/package.json offsim/motion/templates/kpi_card/index.html
+  role: Timelines, easing, count-ups, MotionPath, SplitText (all plugins now free). Used inside HyperFrames cards; vendored
+    from npm, never from CDN.
+- id: gsap-skills
+  name: GSAP AI skills
+  url: https://github.com/greensock/gsap-skills
+  layer: skills
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: next
+  role: Official agent skills for correct GSAP timelines; install with npx skills add when writing new card templates.
+- id: hyperframes-skills
+  name: HyperFrames skills
+  url: https://github.com/heygen-com/hyperframes
+  layer: skills
+  licence: Apache-2.0
+  status: candidate
+  runs: here
+  priority: next
+  role: 'Core skills (/hyperframes, /hyperframes-cli, /hyperframes-registry, /media-use): render contract, registry blocks
+    (data charts), motion references.'
+- id: motion-canvas
+  name: Motion Canvas
+  url: https://github.com/motion-canvas/motion-canvas
+  layer: motion
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: TypeScript, generator-based animation with a timeline editor; strong for diagram/vector explainers (network graphs,
+    routes drawn on).
+- id: revideo
+  name: Revideo
+  url: https://github.com/midrender/revideo
+  layer: motion
+  licence: MIT
+  status: watch
+  runs: here
+  priority: later
+  role: Motion Canvas fork with headless rendering API; if we need server-side parametrised explainers at scale.
+- id: lottie-web
+  name: lottie-web
+  url: https://github.com/airbnb/lottie-web
+  layer: motion
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: Play After Effects/LottieFiles vector animations (icons, transitions) inside HyperFrames or deck overlays.
+- id: vivus
+  name: Vivus
+  url: https://github.com/maxwellito/vivus
+  layer: motion
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: next
+  role: 'Animated SVG line drawing (stroke reveal): draw CAD-style elevations of a vessel or platform line by line in cards.'
+- id: roughjs
+  name: Rough.js
+  url: https://github.com/rough-stuff/rough
+  layer: motion
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: later
+  role: 'Hand-drawn, sketchy rendering of lines and shapes: whiteboard-style variant of the line art.'
+- id: theatre-js
+  name: Theatre.js
+  url: https://github.com/theatre-js/theatre
+  layer: motion
+  licence: core Apache-2.0; studio AGPL-3.0
+  status: watch
+  runs: laptop
+  priority: later
+  role: Keyframe editor for web 3D/motion; if camera choreography needs a GUI.
+- id: blender-freestyle
+  name: Blender Freestyle + SVG exporter (bundled)
+  url: https://docs.blender.org/manual/en/latest/render/freestyle/index.html
+  layer: motion
+  licence: GPL
+  status: candidate
+  runs: here
+  priority: later
+  role: 'True line rendering of 3D scenes (silhouettes, creases, hidden lines) to SVG: CAD elevations of models for cards.
+    Separate bpy process.'
+- id: trimesh
+  name: trimesh
+  url: https://github.com/mikedh/trimesh
+  layer: render
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/assets/lineart.py requirements-render.txt tests/test_pipeline_motion.py
+  role: Feature-edge extraction from our glTF models -> CAD-style plan/side line art (offsim/assets/lineart.py).
+- id: anything2explainer
+  name: anything2explainer
+  url: https://github.com/Vincentwei1021/anything2explainer
+  layer: motion
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: 'Agent skill: topic in, narrated explainer out; reference for narration + motion pipelines.'
+- id: openmontage
+  name: OpenMontage
+  url: https://github.com/calesthio/OpenMontage
+  layer: motion
+  licence: AGPL-3.0
+  status: watch
+  runs: here
+  priority: later
+  role: 'Agentic video production pipelines; AGPL: study only, separate process if ever used.'
+- id: nora3-wind-wave
+  name: NORA3 wind + wave hindcast (MET Norway)
+  url: https://data.met.no/dataset/ddb4c5d1-70b5-4d09-98a8-fadbf5e2d2ba
+  layer: metocean
+  licence: CC-BY-4.0
+  status: candidate
+  runs: actions
+  priority: now
+  role: '3 km hourly wind; wave hindcast (Hs, Tp, dir) via thredds.met.no nora3_subsets; OPeNDAP, no login. Primary weather
+    source (offsim/weather/fetch.py). Variable names and wave grid: check.'
+- id: norkyst-v3-800m
+  name: NorKyst v3 800 m ocean forecast archive
+  url: https://data.met.no/dataset/1250dfdf-975c-4c5e-85d4-745506402f06
+  layer: metocean
+  licence: CC-BY-4.0
+  status: candidate
+  runs: actions
+  priority: now
+  role: Hourly u/v currents, 15 depth levels, from 2024-01-01; curvilinear grid (regrid); ~160 m nest covers Oslofjord.
+- id: norkyst-v3-hindcast
+  name: NorKyst v3 hindcast catalogue
+  url: https://thredds.met.no/thredds/catalog/romshindcast/norkyst_v3/catalog.html
+  layer: metocean
+  licence: check
+  status: watch
+  runs: actions
+  priority: next
+  role: Multi-year currents for historical paper scenarios; coverage unverified.
+- id: mywavewam800
+  name: MET Norway WAM 800 m coastal wave forecast
+  url: https://thredds.met.no/thredds/fou-hi/mywavewam800.html
+  layer: metocean
+  licence: check
+  status: candidate
+  runs: actions
+  priority: next
+  role: Hs/Tp/direction at 800 m on five coastal domains; forecast archive only (NORA3 for hindcast).
+- id: cmems-arctic-wav
+  name: Copernicus Marine Arctic WAM forecast
+  url: https://data.marine.copernicus.eu/product/ARCTIC_ANALYSIS_FORECAST_WAV_002_014
+  layer: metocean
+  licence: check
+  status: watch
+  runs: actions
+  priority: later
+  role: 3 km waves; free with registration (Actions secret).
+- id: era5-cds
+  name: ERA5 single levels (Copernicus CDS)
+  url: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
+  layer: metocean
+  licence: Copernicus licence (check)
+  status: watch
+  runs: actions
+  priority: later
+  role: Global 0.25° hourly u10/v10/swh fallback; CDS token as Actions secret.
+- id: xarray-netcdf4
+  name: xarray + netCDF4 (+ zarr)
+  url: https://pypi.org/project/xarray/
+  layer: metocean
+  licence: Apache-2.0 / MIT (check)
+  status: installed
+  runs: actions
+  priority: now
+  evidence: offsim/weather/fetch.py requirements-weather.txt tests/test_weather.py
+  role: 'OPeNDAP open, bbox/time .sel, regrid, write scaled NetCDF: the subsetting core of weather/fetch.py.'
+- id: cfgrib-herbie
+  name: cfgrib + herbie-data (GRIB)
+  url: https://pypi.org/project/herbie-data/
+  layer: metocean
+  licence: MIT / Apache-2.0
+  status: watch
+  runs: actions
+  priority: later
+  role: GFS GRIB byte-range subsets; needs eccodes; coarse fallback only.
+- id: seeded-particles
+  name: Seeded offline particle trails (ours, via deck.gl TripsLayer)
+  url: https://github.com/Astheno-sphere/offshore_simulations/blob/main/offsim/weather/visual.py
+  layer: render
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/weather/visual.py offsim/render_deck/src/layers/weather.js tests/test_weather.py
+  role: 'Chosen wind/current visual: RK4 streamlines pre-integrated in Python, fixed respawn schedule, drawn at currentTime=t;
+    frame-exact by construction.'
+- id: weatherlayers-gl
+  name: WeatherLayers GL
+  url: https://github.com/weatherlayers/weatherlayers-gl
+  layer: render
+  licence: MPL-2.0 OR WeatherLayers terms (dual)
+  status: watch
+  runs: browser
+  priority: next
+  role: 'Particle/raster/contour weather layers; deck.gl >= 9.4, EPSG:4326 input; own fps, no seeding: drafts only until byte-identical
+    re-render passes.'
+- id: deckgl-community-particle
+  name: deck.gl-community ParticleLayer
+  url: https://visgl.github.io/deck.gl-community/docs/modules/geo-layers/api-reference/particle-layer
+  layer: render
+  licence: MIT
+  status: watch
+  runs: browser
+  priority: later
+  role: Work in progress; rAF-advanced in examples; station-based wind.
+- id: mapbox-webgl-wind
+  name: mapbox/webgl-wind
+  url: https://github.com/mapbox/webgl-wind
+  layer: render
+  licence: ISC
+  status: watch
+  runs: browser
+  priority: later
+  role: Reference ping-pong particle shader; random respawn, not frame-exact as shipped.
+- id: mpl-streamplot-textures
+  name: matplotlib streamplot/quiver textures
+  url: https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.streamplot.html
+  layer: render
+  licence: PSF-style
+  status: candidate
+  runs: here
+  priority: next
+  role: 'Deterministic fallback: bake Hs fields and static streamlines to PNG for BitmapLayer.'
+- id: kartverket-dtm10
+  name: Kartverket DTM 10 m terrain model
+  url: https://nedlasting.geonorge.no/api/capabilities/
+  layer: world
+  licence: CC-BY-4.0
+  status: candidate
+  runs: actions
+  priority: now
+  role: '10 m land DEM via Geonorge download API (EUREF89/UTM, NN2000): fjord and port tiers (offsim/worlds/depth.py).'
+- id: kartverket-dtm-wcs
+  name: Kartverket DTM WCS (hoyde-dtm_somlos)
+  url: https://wcs.geonorge.no/skwms1/wcs.hoyde-dtm_somlos
+  layer: world
+  licence: Norge digitalt (restrictive, check)
+  status: watch
+  runs: actions
+  priority: later
+  role: Best-available lidar DTM by bbox for port close-ups; derived renders only.
+- id: kartverket-seabed-dtm
+  name: Kartverket seabed terrain models 5/25/50 m (WCS)
+  url: https://wms.geonorge.no/skwms1/wms.dtm2?request=getcapabilities&service=wcs
+  layer: world
+  licence: open per Geonorge record (check)
+  status: candidate
+  runs: actions
+  priority: now
+  role: Coastal/offshore bathymetry grid (chart datum); generalised inside 12 nm; illustrative, not for navigation.
+- id: kartverket-sjokart-wfs
+  name: Kartverket Sjøkart Dybdedata (WFS)
+  url: https://wfs.geonorge.no/skwms1/wfs.dybdedata?service=WFS&request=GetCapabilities
+  layer: world
+  licence: CC-BY-4.0
+  status: watch
+  runs: actions
+  priority: next
+  role: 'Vector depth contours and soundings (sjøkartnull) as ready CAD-style isobaths; maintenance status: check.'
+- id: emodnet-bathymetry
+  name: EMODnet Bathymetry DTM (1/16 arc-min)
+  url: https://emodnet.ec.europa.eu/en/bathymetry
+  layer: world
+  licence: free, terms of use (check)
+  status: candidate
+  runs: actions
+  priority: now
+  role: '~115 m North Sea bathymetry tiles (LAT, MSL variant): the shelf tier off Stavanger.'
+- id: gebco-grid
+  name: GEBCO gridded bathymetry
+  url: https://www.gebco.net/data-products/gridded-bathymetry-data
+  layer: world
+  licence: public domain w/ attribution (check)
+  status: watch
+  runs: actions
+  priority: later
+  role: 15 arc-sec global gap filler only.
+- id: copernicus-dem-glo30
+  name: Copernicus DEM GLO-30
+  url: https://registry.opendata.aws/copernicus-dem/
+  layer: world
+  licence: Copernicus free and open (attribution)
+  status: watch
+  runs: actions
+  priority: later
+  role: 30 m surface model (includes buildings/trees); gap filler only.
+- id: scikit-image
+  name: scikit-image (find_contours)
+  url: https://github.com/scikit-image/scikit-image
+  layer: world
+  licence: BSD-3-Clause
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/worlds/depth.py tests/test_depth.py requirements-render.txt
+  role: Isobath extraction on smoothed DEMs where the GDAL CLI is absent (depth.py isobaths).
+- id: gdal-tools
+  name: GDAL gdaldem / gdal_contour
+  url: https://gdal.org/programs/gdaldem.html
+  layer: world
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: Multidirectional hillshade, colour relief, isobath extraction (depth.py hillshade_texture, isobaths).
+- id: pydelatin
+  name: pydelatin (Delatin TIN mesher)
+  url: https://pypi.org/project/pydelatin
+  layer: world
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/worlds/depth.py tests/test_depth.py requirements-render.txt
+  role: Adaptive terrain mesh from numpy DEM with max_error in metres (depth.py terrain_mesh).
+- id: martini-rtin
+  name: Martini (RTIN)
+  url: https://github.com/mapbox/martini
+  layer: render
+  licence: check
+  status: watch
+  runs: browser
+  priority: later
+  role: TerrainLayer's internal mesher; needs 2^k+1 grids; we mesh offline instead.
+- id: rio-rgbify
+  name: rio-rgbify
+  url: https://github.com/mapbox/rio-rgbify
+  layer: world
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: Terrain-RGB encoding for TerrainLayer; a few lines of numpy do the same.
+- id: deckgl-terrainlayer
+  name: deck.gl TerrainLayer / SimpleMeshLayer / BitmapLayer
+  url: https://deck.gl/docs/api-reference/geo-layers/terrain-layer
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: Draw the mesh and baked hillshade; disable the default CDN worker (loadOptions) for offline renders.
+- id: pmtiles
+  name: PMTiles + CLI
+  url: https://github.com/protomaps/PMTiles
+  layer: world
+  licence: BSD-3-Clause
+  status: candidate
+  runs: actions
+  priority: next
+  role: Single-file tiles; `pmtiles extract --bbox` makes a few-MB offline basemap of a world.
+- id: protomaps-builds
+  name: Protomaps daily basemap builds
+  url: https://maps.protomaps.com/builds/
+  layer: world
+  licence: ODbL (OSM data)
+  status: candidate
+  runs: actions
+  priority: next
+  role: Roads, buildings, ports, labels as vector tiles for port close-ups.
+- id: planetiler
+  name: Planetiler
+  url: https://github.com/onthegomap/planetiler
+  layer: world
+  licence: Apache-2.0 (output ODbL)
+  status: watch
+  runs: actions
+  priority: later
+  role: Build own tiles from a Geofabrik Norway extract if Protomaps lacks a feature.
+- id: maplibre-overlay
+  name: deck.gl + MapLibre (interleaved)
+  url: https://deck.gl/docs/developer-guide/base-maps/using-with-maplibre
+  layer: render
+  licence: BSD-3-Clause
+  status: watch
+  runs: browser
+  priority: later
+  role: Vector basemap and labels under deck.gl; frames must wait for MapLibre idle (untested).
+- id: overture-maps
+  name: Overture Maps (buildings/base)
+  url: https://docs.overturemaps.org/
+  layer: world
+  licence: ODbL for buildings/base (check)
+  status: watch
+  runs: actions
+  priority: later
+  role: Building footprints with heights; OSM likely enough for harbours.
+- id: deckgl-flyto
+  name: deck.gl FlyToInterpolator (interpolateProps)
+  url: https://deck.gl/docs/api-reference/core/fly-to-interpolator
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: Van Wijk–Nuij zoom-pan for long moves, called at normalised u (no duration/timers) from cinema/camera.py camera_fly.
+- id: deckgl-postprocess
+  name: deck.gl PostProcessEffect + LightingEffect
+  url: https://github.com/visgl/deck.gl/blob/master/docs/api-reference/core/post-process-effect.md
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: Sun lighting and screen passes; effects disable MSAA, so set antialiasing on line layers.
+- id: lumagl-effects
+  name: '@luma.gl/effects shader passes'
+  url: https://www.npmjs.com/package/@luma.gl/effects
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: 'vignette, tiltShift, noise, hueSaturation, brightnessContrast (no bloom, no LUT: do those in ffmpeg).'
+- id: lottiefiles-free
+  name: LottieFiles free animations
+  url: https://help.lottiefiles.com/commercial-use-guide
+  layer: assets
+  licence: Lottie Simple License
+  status: candidate
+  runs: browser
+  priority: next
+  role: Animated icons for callouts in cards (commercial use allowed per help page).
+- id: pixabay-audio
+  name: Pixabay music and sound effects
+  url: https://pixabay.com/service/license-summary/
+  layer: assets
+  licence: Pixabay Content License (no attribution)
+  status: candidate
+  runs: browser
+  priority: next
+  role: Music beds and SFX; no standalone redistribution.
+- id: freesound-cc0
+  name: Freesound (CC0 only)
+  url: https://freesound.org/
+  layer: assets
+  licence: 'per clip: use CC0 only'
+  status: candidate
+  runs: browser
+  priority: next
+  role: Engine, sea, rotor ambience; CC-BY needs credit, CC-BY-NC forbidden for the brand.
+- id: entur-mcp
+  name: Entur MCP servers (Journey Planner
+  Transit Data): null
+  url: https://api.entur.io/journey-planner-mcp/v1/mcp
+  layer: mcp
+  licence: 'open (credit Source: Entur AS)'
+  status: candidate
+  runs: laptop
+  priority: next
+  role: 'No-auth MCP endpoints (also https://api.entur.io/transit-data/v1beta/mcp): add as Claude connectors for live trip,
+    departure and NeTEx lookups.'
+- id: ampl-mcp
+  name: ampl_mcp (our MCP server for AMPL)
+  url: https://github.com/Astheno-sphere/offshore_simulations/tree/main/tools/ampl_mcp
+  layer: mcp
+  licence: MIT
+  status: wired
+  runs: laptop
+  priority: next
+  evidence: tools/ampl_mcp/server.py tools/ampl_mcp/README.md tests/test_ampl.py
+  role: 'Claude desktop drives the laptop AMPL install: solve, variables, duals; guarded statement filter.'
+- id: blender-mcp
+  name: BlenderMCP
+  url: https://github.com/ahujasid/blender-mcp
+  layer: mcp
+  licence: MIT
+  status: candidate
+  runs: laptop
+  priority: later
+  role: Claude drives Blender on your machine (scene setup, materials, Poly Haven assets).
+- id: qgis-mcp
+  name: QGIS MCP
+  url: https://github.com/jjsantos01/qgis_mcp
+  layer: mcp
+  licence: check
+  status: candidate
+  runs: laptop
+  priority: next
+  role: 'Claude drives QGIS: inspect Kartverket depth and Sodir layers before packaging a world.'
+- id: osm-mcp
+  name: OpenStreetMap MCP server
+  url: https://github.com/jagan-shanmugam/open-streetmap-mcp
+  layer: mcp
+  licence: MIT
+  status: watch
+  runs: laptop
+  priority: later
+  role: Geocoding and Overpass queries from Claude (ports, bases, heliports).
+- id: rhino-mcp
+  name: Rhino MCP (your existing setup)
+  url: https://github.com/Astheno-sphere/claude-mcp-servers
+  layer: mcp
+  licence: check
+  status: watch
+  runs: laptop
+  priority: later
+  role: Already connected for the Molde/Kristiansund model; Grasshopper stills if wanted.
+- id: remotion-skill
+  name: remotion-dev/skills (remotion-best-practices)
+  url: https://github.com/remotion-dev/skills
+  layer: skills
+  licence: check
+  status: candidate
+  runs: here
+  priority: next
+  role: Frame-driven animation rules and a maps module for Remotion.
+- id: simpy-skill
+  name: SimPy skill (k-dense-ai/scientific-agent-skills)
+  url: https://github.com/k-dense-ai/scientific-agent-skills
+  layer: skills
+  licence: check
+  status: candidate
+  runs: here
+  priority: next
+  role: SimPy patterns (resources, containers, stores) for new process models.
+- id: anthropic-skills
+  name: anthropics/skills (frontend-design
+  docs): null
+  url: https://github.com/anthropics/skills
+  layer: skills
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: Design discipline for the README site and overlays.
+- id: cl-skills
+  name: computational_Logistics skills
+  url: https://github.com/Astheno-sphere/computational_Logistics/tree/main/skills
+  layer: skills
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: skills/opt-model/SKILL.md
+  role: 'Sister repo: visual-narrative house style, vrp-solve cross-check pattern, knowledge-bank catalog of 1,800+ skills.'
+- id: pdfplumber
+  name: pdfplumber
+  url: https://github.com/jsvine/pdfplumber
+  layer: benchmarks
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/intake/paper.py tests/test_intake.py requirements-intake.txt
+  role: Paper PDF -> page text + ruled tables -> page-referenced evidence for paper-extract (offsim paper).
+- id: pypdf
+  name: pypdf
+  url: https://github.com/py-pdf/pypdf
+  layer: benchmarks
+  licence: BSD-3-Clause
+  status: installed
+  runs: here
+  priority: later
+  evidence: requirements-intake.txt
+  role: 'Declared, not yet called: PDF metadata and page splitting fallback for offsim/intake/paper.py (its docstring names
+    it); pdfplumber does the extraction today.'
+- id: grobid
+  name: GROBID
+  url: https://github.com/kermitt2/grobid
+  layer: benchmarks
+  licence: Apache-2.0
+  status: candidate
+  runs: actions
+  priority: next
+  role: Structured paper parsing (sections, tables, references) as a Docker service on Actions; better than regex for intake.
+- id: ocrmypdf
+  name: OCRmyPDF (Tesseract)
+  url: https://github.com/ocrmypdf/OCRmyPDF
+  layer: benchmarks
+  licence: MPL-2.0
+  status: candidate
+  runs: actions
+  priority: later
+  role: Text layer for scanned papers before intake.
+- id: vrplib
+  name: vrplib
+  url: https://github.com/PyVRP/VRPLIB
+  layer: benchmarks
+  licence: check
+  status: candidate
+  runs: here
+  priority: next
+  role: Read/write VRPLIB and Solomon instances; regression-test the adapter on known optima.
+- id: mirplib
+  name: MIRPLib.jl
+  url: https://github.com/rafaelmartinelli/MIRPLib.jl
+  layer: benchmarks
+  licence: MIT
+  status: watch
+  runs: laptop
+  priority: later
+  role: Maritime inventory routing instances (Julia).
+- id: nafstad-2020
+  name: Nafstad et al. 2020, offshore helicopter flight scheduling (C&OR, CC BY)
+  url: https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2722282
+  layer: benchmarks
+  licence: CC-BY-4.0
+  status: candidate
+  runs: here
+  priority: next
+  role: 'Norwegian shelf, heterogeneous fleet, multi-depot, multi-trip, synchronisation: needs OR-Tools CP-SAT or a MIP, not
+    PyVRP alone.'
+- id: lubnina-2024
+  name: Lubnina & Kochetov 2024, periodic pickup-delivery helicopter routing (YUJOR)
+  url: https://yujor.fon.bg.ac.rs/index.php/yujor/article/view/1297
+  layer: benchmarks
+  licence: check
+  status: watch
+  runs: here
+  priority: later
+  role: VNS with split demands; reports 5-10% cost reduction.
+- id: barentswatch-ais
+  name: BarentsWatch AIS API
+  url: https://www.barentswatch.no/
+  layer: traffic
+  licence: NLOD-2.0 (check)
+  status: wired
+  runs: actions
+  priority: next
+  evidence: offsim/traffic/barentswatch.py .github/workflows/fetch-world.yml
+  role: Live/recent AIS via OAuth2 (secrets BW_CLIENT_ID/BW_CLIENT_SECRET); endpoints unverified live.
+- id: openalex-api
+  name: OpenAlex works API
+  url: https://api.openalex.org
+  layer: benchmarks
+  licence: CC0-1.0
+  status: wired
+  runs: actions
+  priority: now
+  evidence: offsim/feed/sources.py tests/test_feed.py .github/workflows/papers.yml
+  role: 'Paper feed (L6): search, author filters, abstracts; not yet run live.'
+- id: crossref-api
+  name: Crossref REST API
+  url: https://api.crossref.org
+  layer: benchmarks
+  licence: check
+  status: wired
+  runs: actions
+  priority: now
+  evidence: offsim/feed/sources.py tests/test_feed.py
+  role: DOI metadata for the feed; not yet run live.
+- id: arxiv-api
+  name: arXiv API
+  url: https://info.arxiv.org/help/api/index.html
+  layer: benchmarks
+  licence: check
+  status: wired
+  runs: actions
+  priority: next
+  evidence: offsim/feed/sources.py tests/test_feed.py
+  role: Preprints for the feed; not yet run live.
+- id: nva-api
+  name: NVA (Norwegian research archive) API
+  url: https://api.nva.unit.no
+  layer: benchmarks
+  licence: check
+  status: wired
+  runs: actions
+  priority: next
+  evidence: offsim/feed/sources.py tests/test_feed.py
+  role: Norwegian publications incl. HiMolde; field names unverified live.
+- id: pocket-city
+  name: Pocket City skill (April Zhu)
+  url: https://april-zhu.com/pocketcity
+  layer: render
+  licence: MIT
+  status: tested
+  runs: here
+  priority: next
+  evidence: third_party/pocket-city/LICENSE skills/pocket-diorama/SKILL.md docs/TESTLOG.md
+  role: Isometric hand-drawn diorama of a real 150-250 m plot from OSM (buildings, quays, boats, people, seasons, night occasions)
+    as one offline HTML page. Vendored under third_party/pocket-city, wrapped by skills/pocket-diorama. Tested here on its
+    bundled example only (offline build + headless render); a Norwegian place needs osm.json from Actions (Overpass blocked
+    here). Establishing-shot visual, second visual language beside CAD linework.
+- id: iart-motion-design-skills
+  name: iart motion-design-skills
+  url: https://github.com/iart-ai/motion-design-skills
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: Easing-curve library with exact cubic-beziers, shot composition (thirds, layers, safe areas per aspect), camera language.
+    Read at b85e50c, rules absorbed into docs/VISUAL_DEFINITIONS.md; not vendored.
+- id: iart-data-animation-skills
+  name: iart data-animation-skills
+  url: https://github.com/iart-ai/data-animation-skills
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: Chart and data animation rules (counters, bar-race, labelling, verify stills before encode). Read at 6570c0c, rules
+    absorbed into docs/VISUAL_DEFINITIONS.md; not vendored.
+- id: iart-explainer-video-skills
+  name: iart explainer-video-skills
+  url: https://github.com/iart-ai/explainer-video-skills
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: Explainer structure, voice timing (about 2.3 words a second), whiteboard and isometric draw-on recipes (recipes unread).
+    Read at 3c13a1b, rules absorbed into docs/VISUAL_DEFINITIONS.md; not vendored.
+- id: scenario-color-grade
+  name: Scenario video colour grade
+  url: https://github.com/scenario-labs/skills
+  layer: render
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: third_party/scenario-video-color-grade/LICENSE docs/TESTLOG.md
+  role: 'Deterministic grade: numpy writes 33^3 .cube LUTs (21 looks), ffmpeg lut3d applies them. Vendored untouched. Tested
+    here on the Irina baseline frame; finding in docs/VISUAL_DEFINITIONS.md section 11.'
+- id: claude-animation-skills
+  name: claude-animation-skills (3 skills)
+  url: https://github.com/artemnovitckii/claude-animation-skills
+  layer: render
+  licence: MIT
+  status: candidate
+  runs: here
+  priority: now
+  role: HyperFrames templates for a line graph, a 3D map route and an exploded view; vendored untouched under third_party/claude-animation-skills,
+    not yet run. Review build.py before running.
+- id: video-shotcraft
+  name: video-shotcraft (rules only)
+  url: https://github.com/Vincentwei1021/video-shotcraft
+  layer: render
+  licence: Apache-2.0
+  status: candidate
+  runs: here
+  priority: now
+  role: Camera, pacing and text-floor rules (124 shot cards). Paraphrased in docs/VISUAL_DEFINITIONS.md; nothing vendored.
+- id: openmotion-method
+  name: openmotion (method only)
+  url: https://github.com/nexu-io/openmotion
+  layer: render
+  licence: Apache-2.0
+  status: watch
+  runs: here
+  priority: now
+  role: Reference video to shot list method (measure, name, rebuild). 215 MB app, v0.1, needs API keys; we keep our own tools/reference_study.py
+    and read its method only.
+- id: raea-lints
+  name: raea (lint list only)
+  url: https://github.com/shinyobjectz/raea
+  layer: render
+  licence: FSL-1.1-ALv2
+  status: watch
+  runs: here
+  priority: now
+  role: 'Source-available, not open source: cannot be vendored. Only its check list (clipped text, contrast, unsafe areas,
+    freezes, loudness) is a pointer.'
+- id: claude-eyes-video
+  name: 'claude-eyes (moritzkremb): local video indexing and editing DNA'
+  url: https://github.com/moritzkremb/claude-eyes
+  layer: render
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: skills/reference-eyes/SKILL.md docs/TESTLOG.md
+  role: Index a clip, contact sheets, shot detection, OCR, palette, measured editing DNA, crops, ours-vs-reference compare.
+    Installed from pinned commit a540961, not vendored. Tested here on our psv_section clip. Reference videos are studied,
+    never committed.
+- id: claude-eyes-playwright
+  name: 'claude-eyes (ridxm): Playwright MCP for UI checks'
+  url: https://github.com/ridxm/claude-eyes
+  layer: render
+  licence: MIT
+  status: watch
+  runs: here
+  priority: later
+  role: Headless Chromium screenshots, console and network for frontend checks. Overlaps Claude in Chrome and the HyperFrames
+    check/preview; Chrome exists here (/usr/bin/google-chrome). Not installed.
+- id: claude-eyes-mac
+  name: 'claude-eyes (afrid1997): Mac screen and camera MCP'
+  url: https://github.com/afrid1997/claude-eyes
+  layer: render
+  licence: MIT
+  status: watch
+  runs: laptop
+  priority: later
+  role: macOS only; the owner's laptop is Windows, so unusable. Desktop control comes from the Claude desktop app's computer
+    use. Not installed.
+- id: coloraide
+  name: coloraide (OKLCh colour space)
+  url: https://facelessuser.github.io/coloraide/
+  layer: design
+  licence: MIT
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/cinema/visual_gate.py tests/test_evidence.py requirements-graphics.txt
+  role: 'Palette relations as numbers: the ground_accent gate rule measures accent-vs-ground OKLCh lightness separation, accent
+    chroma and ground neutrality, so "muted base, emissive data" is checked, not asserted.'
+- id: gdal-osm-driver
+  name: GDAL OSM driver via pyogrio
+  url: https://gdal.org/drivers/vector/osm.html
+  layer: world
+  licence: MIT
+  status: installed
+  runs: here
+  priority: now
+  evidence: docs/TESTLOG.md requirements-gis.txt
+  role: Read .osm/.osm.pbf directly with a bbox spatial filter, so a regional extract is clipped to a plot on read instead
+    of converted whole. Removes the need for osmium-tool in the workspace. Read-only.
+- id: pmtiles-mvt-writer
+  name: PMTiles and MVT drivers via pyogrio
+  url: https://gdal.org/drivers/vector/pmtiles.html
+  layer: render
+  licence: MIT
+  status: installed
+  runs: here
+  priority: next
+  evidence: docs/TESTLOG.md
+  role: Vector tiles and single-file PMTiles written without tippecanoe, for deck.gl/maplibre map shots at city scale.
+- id: noto-sans-mono
+  name: Noto Sans Mono (tabular figures)
+  url: https://fonts.google.com/noto/specimen/Noto+Sans+Mono
+  layer: design
+  licence: OFL-1.1
+  status: tested
+  runs: here
+  priority: now
+  evidence: offsim/assets/fonts/NotoSansMono-Bold.ttf offsim/motion/evidence.py tests/test_evidence.py
+  role: Every digit 0.6 em, so a ticking counter holds its position. Inter's digits span 90-141 px for a three-digit value
+    at 70 px, which moved the counter sideways as it ticked.

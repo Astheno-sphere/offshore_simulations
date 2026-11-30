@@ -1,5 +1,6 @@
 """Evidence form inspector (offsim/cinema/evidence.py, rules.EVIDENCE)."""
 import copy
+import pytest
 
 from offsim.cinema.evidence import evidence_plan
 
@@ -94,3 +95,65 @@ def test_story_check_and_render_evidence_shot(tmp_path):
     assert any("does not resolve" in p for p in evidence.problems(bad, report, story.resolve))
     out = evidence.render_evidence_shot({**shot, "seconds": 2.6}, {}, tmp_path / "e.mp4", 10, report, story.resolve, story.ROOT, size=(540, 675))
     assert out.exists() and out.stat().st_size > 1000
+
+
+def _demo_shot():
+    return {"form": "evidence", "reference": {"kind": "map", "label": "Bergen", "ref": "report:draft.world", "source": "Kartverket"},
+            "result": {"label": "REPLAY", "ref": "report:draft.grid"}, "finding": "weather closes 11 percent of days",
+            "kicker": "NORA3 REPLAY", "headline": "Weather closes one day in nine", "accent": "one day",
+            "body": "Twenty-four winters replayed.", "limits": ["not the paper's own result"],
+            "method": [{"label": "NORA3 DJF", "ref": "report:draft.limits_src"}, {"label": "fitted", "assumption": True}],
+            "template": "evidence-v1", "counters": [{"label": "infeasible days", "ref": "report:x", "fmt": "{:.0f}"}],
+            "source": "Gribkovskaia and Slettemark 2025", "handle": "@arshad"}
+
+
+def test_counter_font_is_tabular_and_inter_is_not():
+    """Why the counter is not set in Inter: a ticking counter in a proportional face moves sideways as the digits change."""
+    from offsim.cinema.draw import Canvas
+    from offsim.motion import evidence as ev
+    cv = Canvas(64, 64, None, ss=1)
+    vals = ("000", "111", "172", "888")
+    assert len({round(cv.measure(v, ev.FONT_N, ev.S_DISPLAY), 3) for v in vals}) == 1
+    assert len({round(cv.measure(v, ev.FONT, ev.S_DISPLAY), 3) for v in vals}) > 1
+
+
+def test_oklch_muted_base_rule_measures_every_palette():
+    """AB1 (muted base, emissive data) as a number. grey-red-chip is kept failing on purpose: a mid grey ground with a red
+    accent separates by chroma alone, so it dies in greyscale and for colour-blind viewers. Never tune the floor to pass it."""
+    from offsim.cinema import visual_gate as vg
+    from offsim.cinema.look import PALETTES
+    s = vg.GATE_SPEC["ground_accent"]
+
+    def ok(name):
+        g = vg.ground_accent_stats({"palette_name": name})
+        return g["dl"] >= s["min_dl"] and g["accent_c"] >= s["min_accent_c"] and g["ground_c"] <= s["max_ground_c"]
+
+    assert ok("amber-black") and ok("section-plan") and ok("paper-oxblood")
+    assert not ok("grey-red-chip")
+    assert set(PALETTES) >= {"amber-black", "section-plan"}
+
+
+def test_gate_judges_a_frame_against_its_own_palette():
+    """The gate's default palette_name is section-plan; an amber-black frame judged against it reads as 94% off-palette and as
+    ink flooding the safe margin, because ink is defined as pixels off the declared grounds."""
+    from offsim.cinema import visual_gate as vg
+    from offsim.motion import evidence as ev
+    img, (ok, why, rep) = ev.render_gated(_demo_shot(), {"report:x": "172"}, None, "amber-black", draft="DRAFT")
+    assert ok, why
+    wrong = vg.inspect(img, {"palette_name": "section-plan"})
+    assert not vg.passes(wrong, strict=False)[0]
+
+
+def test_non_draft_frame_is_refused_on_a_hard_failure():
+    from offsim.motion import evidence as ev
+    with pytest.raises(ValueError, match="visual gate"):
+        ev.render_gated(_demo_shot(), {"report:x": "172"}, None, "grey-red-chip", draft=None)
+
+
+def test_template_holds_to_one_type_scale():
+    from offsim.cinema import visual_gate as vg
+    from offsim.motion import evidence as ev
+    with vg.capture_text() as texts:
+        ev.render_evidence(_demo_shot(), {"report:x": "172"}, None, "amber-black", draft="DRAFT")
+    sizes = {round(float(t["size"]), 1) for t in texts if t.get("size")}
+    assert len(sizes - {float(ev.S_METHOD)}) <= 4, sizes

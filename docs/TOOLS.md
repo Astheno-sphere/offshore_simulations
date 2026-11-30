@@ -1,7 +1,7 @@
 # Tool catalog
 
 Generated from [`catalog/tools.yaml`](../catalog/tools.yaml) by `tools/catalog_build.py`; edit the YAML, not this file.
-173 tools · 39 tested · 15 wired · 10 installed · 55 candidate · 4 manual · 50 watch.
+177 tools · 41 tested · 15 wired · 12 installed · 55 candidate · 4 manual · 50 watch.
 
 **status** tested = ran here, evidence recorded · wired = called by repo code, not yet run on real data · installed = in a manifest · candidate = fits a planned step · manual = order/download by hand · watch = not on the plan yet.  
 **runs** here = Claude workspace · actions = GitHub runner (open internet) · laptop · browser.  
@@ -11,7 +11,7 @@ Generated from [`catalog/tools.yaml`](../catalog/tools.yaml) by `tools/catalog_b
 
 | Layer | tested | wired | installed | candidate | manual | watch | total |
 |---|---|---|---|---|---|---|---|
-| world | 6 | 3 | 2 | 6 | 3 | 8 | 28 |
+| world | 6 | 3 | 3 | 6 | 3 | 8 | 29 |
 | traffic | 2 | 4 | 3 | 0 | 1 | 2 | 12 |
 | metocean | 0 | 2 | 1 | 5 | 0 | 5 | 13 |
 | solver | 4 | 1 | 0 | 1 | 0 | 4 | 10 |
@@ -19,11 +19,11 @@ Generated from [`catalog/tools.yaml`](../catalog/tools.yaml) by `tools/catalog_b
 | simulation | 3 | 0 | 2 | 4 | 0 | 2 | 11 |
 | offshore-energy | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | emissions | 0 | 0 | 0 | 1 | 0 | 1 | 2 |
-| render | 12 | 0 | 1 | 11 | 0 | 11 | 35 |
+| render | 12 | 0 | 2 | 11 | 0 | 11 | 36 |
 | video | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | motion | 2 | 0 | 0 | 5 | 0 | 4 | 11 |
 | assets | 3 | 0 | 0 | 9 | 0 | 4 | 16 |
-| design | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| design | 2 | 0 | 0 | 1 | 0 | 0 | 3 |
 | mcp | 0 | 1 | 0 | 3 | 0 | 2 | 6 |
 | skills | 1 | 0 | 0 | 4 | 0 | 1 | 6 |
 | benchmarks | 1 | 4 | 1 | 4 | 0 | 2 | 12 |
@@ -90,6 +90,9 @@ Pulled = tested + wired + installed (evidence paths checked by tests/test_repo.p
 | [openmotion (method only)](https://github.com/nexu-io/openmotion) | render | watch | here | Reference video to shot list method (measure, name, rebuild). 215 MB app, v0.1, needs API keys; we keep our own tools/reference_study.py and read its method only. |
 | [raea (lint list only)](https://github.com/shinyobjectz/raea) | render | watch | here | Source-available, not open source: cannot be vendored. Only its check list (clipped text, contrast, unsafe areas, freezes, loudness) is a pointer. |
 | [claude-eyes (moritzkremb): local video indexing and editing DNA](https://github.com/moritzkremb/claude-eyes) | render | tested | here | Index a clip, contact sheets, shot detection, OCR, palette, measured editing DNA, crops, ours-vs-reference compare. Installed from pinned commit a540961, not vendored. Tested here on our psv_section clip. Reference videos are studied, never committed. |
+| [coloraide (OKLCh colour space)](https://facelessuser.github.io/coloraide/) | design | tested | here | Palette relations as numbers: the ground_accent gate rule measures accent-vs-ground OKLCh lightness separation, accent chroma and ground neutrality, so "muted base, emissive data" is checked, not asserted. |
+| [GDAL OSM driver via pyogrio](https://gdal.org/drivers/vector/osm.html) | world | installed | here | Read .osm/.osm.pbf directly with a bbox spatial filter, so a regional extract is clipped to a plot on read instead of converted whole. Removes the need for osmium-tool in the workspace. Read-only. |
+| [Noto Sans Mono (tabular figures)](https://fonts.google.com/noto/specimen/Noto+Sans+Mono) | design | tested | here | Every digit 0.6 em, so a ticking counter holds its position. Inter's digits span 90-141 px for a three-digit value at 70 px, which moved the counter sideways as it ticked. |
 
 ## world
 
@@ -99,6 +102,7 @@ _Geography the scenario runs in (land, depth, lanes, installations)_
 |---|---|---|---|---|---|
 | [EMODnet Bathymetry DTM (1/16 arc-min)](https://emodnet.ec.europa.eu/en/bathymetry) | free, terms of use (check) | candidate | actions | now | ~115 m North Sea bathymetry tiles (LAT, MSL variant): the shelf tier off Stavanger. |
 | [GDAL gdaldem / gdal_contour](https://gdal.org/programs/gdaldem.html) | MIT | candidate | here | now | Multidirectional hillshade, colour relief, isobath extraction (depth.py hillshade_texture, isobaths). |
+| [GDAL OSM driver via pyogrio](https://gdal.org/drivers/vector/osm.html) | MIT | installed | here | now | Read .osm/.osm.pbf directly with a bbox spatial filter, so a regional extract is clipped to a plot on read instead of converted whole. Removes the need for osmium-tool in the workspace. Read-only. Evidence: `docs/TESTLOG.md` `requirements-gis.txt` |
 | [Geofabrik Norway OSM extract](https://download.geofabrik.de/europe/norway.html) | ODbL-1.0 | wired | actions | now | Full OSM for quays, ferry routes, roads, buildings, helipads (fetch-world --osm). Evidence: `offsim/worlds/fetch_world.py` `offsim/worlds/osm.py` `.github/workflows/fetch-world.yml` |
 | [Kartverket DTM 10 m terrain model](https://nedlasting.geonorge.no/api/capabilities/) | CC-BY-4.0 | candidate | actions | now | 10 m land DEM via Geonorge download API (EUREF89/UTM, NN2000): fjord and port tiers (offsim/worlds/depth.py). |
 | [Kartverket place names API (stedsnavn)](https://ws.geonorge.no/stedsnavn/v1/) | CC-BY-4.0 | wired | actions | now | Any Norwegian place name -> centre + bbox for a world (fetch-world --place); unverified live. Evidence: `offsim/worlds/place.py` `tests/test_place.py` `.github/workflows/fetch-world.yml` |
@@ -257,6 +261,7 @@ _Maps and 3D scenes from validated trajectories_
 | [video-shotcraft (rules only)](https://github.com/Vincentwei1021/video-shotcraft) | Apache-2.0 | candidate | here | now | Camera, pacing and text-floor rules (124 shot cards). Paraphrased in docs/VISUAL_DEFINITIONS.md; nothing vendored. |
 | [build123d](https://github.com/gumyr/build123d) | Apache-2.0 | installed | here | next | Declared, not yet called: builder API on the same OpenCASCADE kernel. offsim/assets/cad accepts its shapes (drawing.py) but the asset modules use CadQuery only. Install order matters: build123d pulls cadquery-ocp-novtk, which breaks CadQuery VTK; reinstall cadquery-ocp afterwards. Evidence: `requirements-cad.txt` |
 | [matplotlib streamplot/quiver textures](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.streamplot.html) | PSF-style | candidate | here | next | Deterministic fallback: bake Hs fields and static streamlines to PNG for BitmapLayer. |
+| [PMTiles and MVT drivers via pyogrio](https://gdal.org/drivers/vector/pmtiles.html) | MIT | installed | here | next | Vector tiles and single-file PMTiles written without tippecanoe, for deck.gl/maplibre map shots at city scale. Evidence: `docs/TESTLOG.md` |
 | [Pocket City skill (April Zhu)](https://april-zhu.com/pocketcity) | MIT | tested | here | next | Isometric hand-drawn diorama of a real 150-250 m plot from OSM (buildings, quays, boats, people, seasons, night occasions) as one offline HTML page. Vendored under third_party/pocket-city, wrapped by skills/pocket-diorama. Tested here on its bundled example only (offline build + headless render); a Norwegian place needs osm.json from Actions (Overpass blocked here). Establishing-shot visual, second visual language beside CAD linework. Evidence: `third_party/pocket-city/LICENSE` `skills/pocket-diorama/SKILL.md` `docs/TESTLOG.md` |
 | [skia-python](https://github.com/kyamagu/skia-python) | BSD-3-Clause | tested | here | next | Print-grade anti-aliased vector strokes for section and map panels (replaces PIL drawing). Wrapped by offsim.cinema.draw.Canvas / draw_prims. Evidence: `requirements-graphics.txt` `offsim/cinema/draw.py` `tests/test_draw.py` |
 | [WeatherLayers GL](https://github.com/weatherlayers/weatherlayers-gl) | MPL-2.0 OR WeatherLayers terms (dual) | watch | browser | next | Particle/raster/contour weather layers; deck.gl >= 9.4, EPSG:4326 input; own fps, no seeding: drafts only until byte-identical re-render passes. |
@@ -329,6 +334,8 @@ _Visual systems and UI for maritime displays_
 
 | Tool | Licence | Status | Runs | Priority | Role |
 |---|---|---|---|---|---|
+| [coloraide (OKLCh colour space)](https://facelessuser.github.io/coloraide/) | MIT | tested | here | now | Palette relations as numbers: the ground_accent gate rule measures accent-vs-ground OKLCh lightness separation, accent chroma and ground neutrality, so "muted base, emissive data" is checked, not asserted. Evidence: `offsim/cinema/visual_gate.py` `tests/test_evidence.py` `requirements-graphics.txt` |
+| [Noto Sans Mono (tabular figures)](https://fonts.google.com/noto/specimen/Noto+Sans+Mono) | OFL-1.1 | tested | here | now | Every digit 0.6 em, so a ticking counter holds its position. Inter's digits span 90-141 px for a three-digit value at 70 px, which moved the counter sideways as it ticked. Evidence: `offsim/assets/fonts/NotoSansMono-Bold.ttf` `offsim/motion/evidence.py` `tests/test_evidence.py` |
 | [OpenBridge web components](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents) | check | candidate | here | later | Maritime bridge UI design system (Norwegian Ocean Industries Concept Lab): instrument-style overlays that read 'offshore' at a glance. |
 
 ## mcp

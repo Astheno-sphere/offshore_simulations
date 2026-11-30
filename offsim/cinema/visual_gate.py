@@ -69,6 +69,13 @@ GATE_SPEC = {
         "src": "STYLE_REFERENCE CAD rule 4 (0.75 px visibility floor), rules 2 and 12 (weights 2.4 / 1.3 / 0.8, hairlines 0.6 px); golden "
                "measurement (equivalent width 0.90-1.45 px at 1080 wide). Brief V1 said 1 px: the references measure 0.90-0.98 on muted type, so 1 px would fail them",
     },
+    "ground_accent": {
+        "min_dl": 0.30,                    # D: the accent must out-light the ground by 0.30 in OKLCh L (amber-black measures 0.60, section-plan 0.44)
+        "min_accent_c": 0.08,              # D: below this the "accent" is a grey and cannot carry the data (amber-black 0.137, section-plan 0.112)
+        "max_ground_c": 0.06,              # D: a base above this is a colour, not a ground (amber-black 0.003, section-plan 0.035)
+        "min_comparison_dl": 0.15,         # SOFT: the comparison colour must separate from the ground too, or the B-vs-A read collapses
+        "src": "VISUAL_DEFINITIONS section 16 AB1 (muted base, emissive data) stated in OKLCh; floors set below the two shipped palettes",
+    },
     "palette": {
         "max_off_share": 0.05,             # G: golden frames measure 0.5-0.8 %; 5 % is the allowed band
         "tol_scale": 0.5,                  # tolerance = tol_scale x median nearest-neighbour Lab distance between palette colours
@@ -206,6 +213,31 @@ def _analysis(rgb: np.ndarray) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------------------------------- palette
+def _mix(a, b, f) -> str:
+    """Linear sRGB-space blend a -> b, f in 0..1, as hex: a declared colour the gate may legitimately see (antialiasing, fills)."""
+    ca, cb = _hex(a), _hex(b)
+    return "#%02x%02x%02x" % tuple(int(round(ca[i] + (cb[i] - ca[i]) * f)) for i in range(3))
+
+
+def oklch(c) -> tuple:
+    """(L, C, h) in OKLCh for a hex colour. coloraide carries the conversion; L is 0..1 perceptual lightness."""
+    from coloraide import Color
+    o = Color(c if isinstance(c, str) else "#%02x%02x%02x" % tuple(int(v) for v in c)).convert("oklch")
+    return (float(o["lightness"]), float(o["chroma"]), float(o["hue"]) if o["hue"] == o["hue"] else 0.0)
+
+
+def ground_accent_stats(spec) -> dict:
+    """"Muted base, emissive data" as numbers (docs/VISUAL_DEFINITIONS section 16 AB1), measured on the declared palette, not the
+    pixels: the accent must out-light the ground by `min_dl` in OKLCh L and carry at least `min_accent_c` chroma, and the ground
+    itself must stay under `max_ground_c` so the base reads as neutral. A palette that fails this cannot produce a compliant frame."""
+    pal = PALETTES[spec["palette_name"]]
+    gl, gc, _ = oklch(pal["ground"])
+    al, ac, _ = oklch(pal["accent"])
+    cl, cc, _ = oklch(pal["comparison"]) if pal.get("comparison") else (None, None, None)
+    return {"ground_l": gl, "ground_c": gc, "accent_l": al, "accent_c": ac, "comparison_l": cl, "comparison_c": cc,
+            "dl": abs(al - gl), "comparison_dl": None if cl is None else abs(cl - gl)}
+
+
 def palette_members(spec) -> dict:
     """name -> hex of every declared colour: the named palette, the vessel line-art tables, finding state colours, extras."""
     pal = PALETTES[spec["palette_name"]]
@@ -218,8 +250,14 @@ def palette_members(spec) -> dict:
         out.update({f"stroke_{k}": v for k, v in STROKES.items()})
     except Exception:                                      # pragma: no cover
         pass
-    out.update({"grid": "#4a3236", "land": "#432629", "house_fill": "#4a2b2d", "state_unload": "#e0c7ad", "state_dp": "#a78466",
-                "state_load": "#c9a98c", "state_sail": "#846a5d"})
+    if spec["palette_name"] == "section-plan":               # the oxblood film's own map/figure colours; other palettes derive theirs
+        out.update({"grid": "#4a3236", "land": "#432629", "house_fill": "#4a2b2d", "state_unload": "#e0c7ad", "state_dp": "#a78466",
+                    "state_load": "#c9a98c", "state_sail": "#846a5d"})
+    else:                                                    # grid/land/house sit between ground and ink; states ride the streak ramp
+        out.update({"grid": _mix(pal["ground"], pal["ink"], 0.22), "land": _mix(pal["ground"], pal["ink"], 0.14),
+                    "house_fill": _mix(pal["ground"], pal["ink"], 0.28),
+                    "state_unload": pal["streak_hi"], "state_dp": _mix(pal["streak_lo"], pal["streak_hi"], 0.5),
+                    "state_load": _mix(pal["streak_lo"], pal["streak_hi"], 0.75), "state_sail": pal["streak_lo"]})
     out.update({f"extra{i}": c for i, c in enumerate(spec["palette"]["extra_colors"])})
     return out
 
@@ -716,6 +754,15 @@ def inspect(image_or_path, spec=None) -> dict:
     add("strokes", HARD, st["median_px"] >= need,
         f"median stroke {st['median_px']:.2f} px < {need:.2f} px at the delivered size ({st['thin_share']:.0%} of ink pixels under 0.75 px)"
         if st["median_px"] < need else f"median stroke {st['median_px']:.2f} px")
+    # the palette itself must be able to express "muted base, emissive data" before its pixels are judged
+    ga = rep["ground_accent"] = ground_accent_stats(sp)
+    gs = sp["ground_accent"]
+    add("ground_accent", HARD, ga["dl"] >= gs["min_dl"] and ga["accent_c"] >= gs["min_accent_c"] and ga["ground_c"] <= gs["max_ground_c"],
+        f"palette {sp['palette_name']!r}: accent-vs-ground OKLCh dL {ga['dl']:.2f} (>= {gs['min_dl']}), accent chroma "
+        f"{ga['accent_c']:.3f} (>= {gs['min_accent_c']}), ground chroma {ga['ground_c']:.3f} (<= {gs['max_ground_c']})")
+    if ga["comparison_dl"] is not None:
+        add("ground_accent_comparison", SOFT, ga["comparison_dl"] >= gs["min_comparison_dl"],
+            f"comparison-vs-ground OKLCh dL {ga['comparison_dl']:.2f} (>= {gs['min_comparison_dl']})")
     # palette + accent
     ps = rep["palette"] = palette_stats(rgb, sp)
     add("palette", HARD, ps["off_share"] <= sp["palette"]["max_off_share"],

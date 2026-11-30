@@ -130,3 +130,23 @@ model download from Hugging Face and the opt-in ElevenLabs call (key unset). `pi
 Finding from the sheet: our own frame is a cramped dashboard of tiny low-contrast text on a dark maroon ground with a small map; confirms the owner's critique.
 OCR also read "SUPPEY" in the where-line (OCR error or real typo, unchecked). Not run: whisper, ElevenLabs, compare/report (no reference clip here), yt-dlp URLs.
 Other repos reviewed, not installed: ridxm/claude-eyes (Playwright MCP, MIT, overlaps Chrome tools), afrid1997/claude-eyes (macOS only). HandsOn (Reddit) has no repo link: unverified.
+
+## 2026-12-01 Visual gate: palette threading, OKLCh rule, tabular counters
+
+- `visual_gate.GATE_SPEC["palette_name"]` is `section-plan`. Judging the amber-black evidence frame against the default
+  reported 94.3% of pixels off-palette (worst `#0e0e10`, `#08080a`, which are amber-black's own ground and ground_deep) and
+  ink filling 100% of the safe-margin band, because ink is defined as pixels off the declared grounds. Both cleared once the
+  frame's own palette was passed. No gate threshold was changed.
+- New HARD rule `ground_accent` (OKLCh, coloraide): accent-vs-ground lightness separation, accent chroma, ground neutrality.
+  Measured: amber-black dL 0.60 / C 0.142 / ground C 0.004; section-plan 0.50 / 0.148 / 0.037; neon-black 0.70; charcoal-orange
+  0.47; oxblood-gold 0.49; paper-oxblood 0.54. `grey-red-chip` measures dL 0.11 and FAILS, and is left failing: a mid grey
+  ground with a red accent separates by chroma alone.
+- With text metadata captured (`visual_gate.capture_text`), the evidence template failed contrast (source line 3.81:1 against
+  a 4.5:1 floor, `muted` at alpha 0.8; full alpha measures 5.34:1) and warned on type scale (8 sizes against rule 17's 3 plus
+  the methods line). Both fixed in the template: four named steps `S_DISPLAY/S_HEAD/S_BODY/S_LABEL` plus `S_METHOD`.
+- Counter digits: Inter three-digit values measure 90-141 px at 70 px (up to 51 px of horizontal shift while ticking);
+  Noto Sans Mono measures 126 px for all of them.
+- Known gate weakness, not fixed: hatched placeholders generate enough edge density to satisfy the `edges` floor, so a frame
+  that is mostly placeholder still passes. The gate cannot judge that a frame is empty of data.
+- Workspace inventory (no install needed), ids `gdal-osm-driver` and `pmtiles-mvt-writer`: GDAL OSM driver readable through pyogrio (bbox filter on read), PMTiles and MVT
+  read-write, FlatGeobuf read-write, 39 tabular mono faces on the box. osmium-tool, tippecanoe and ogr2ogr absent and not needed.
