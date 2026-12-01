@@ -54,3 +54,9 @@ AmitSubhash/3brown1blue (MIT), alchaincyf/huashu-motion (MIT), nexu-io/openmotio
 so only ideas, never text).
 
 claude-eyes (moritzkremb/claude-eyes, MIT, copyright (c) 2026 Moritz Kremb) is installed at run time from a pinned commit, not vendored; see `skills/reference-eyes/SKILL.md`.
+
+## Noto Sans Mono
+
+`offsim/assets/fonts/NotoSansMono-Bold.ttf` and `NotoSansMono-Regular.ttf`, from the Noto project, under the SIL Open Font
+License 1.1 (https://openfontlicense.org). Used for ticking counters, where tabular figures are a correctness requirement:
+a proportional face shifts the number horizontally as it counts.

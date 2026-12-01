@@ -7,3 +7,5 @@ xarray-spatial==0.10.20 # MIT: hillshade, slope, viewshed for landscape panels
 # the GTFS work uses offsim/transit/gtfs.py on Entur data, not this package).
 # gtfs-kit==14.1.1        # MIT: GTFS analysis cross-check for offsim.transit
 r5py==1.1.7             # MIT (or GPL): multimodal accessibility; downloads the R5 engine on first use (Actions)
+coloraide==8.17         # MIT: OKLCh colour space. The visual gate states "muted base, emissive data" as numbers
+                        # (accent-vs-ground lightness separation, accent chroma, ground neutrality) instead of eyeballed hex.

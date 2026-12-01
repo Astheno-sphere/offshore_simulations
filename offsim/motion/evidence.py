@@ -15,6 +15,11 @@ W, H = 1080, 1350                                   # 4:5
 FONT = ("Inter", "Bold")
 FONT_R = ("Inter", "Regular")
 FONT_M = ("Inter", "Medium")
+# One type scale for the whole template (STYLE_REFERENCE rule 17: three sizes plus the methods line). Keeping it to four
+# named steps is what makes "one repeated template" (VISUAL_DEFINITIONS section 16) hold across a film; the gate counts them.
+S_DISPLAY, S_HEAD, S_BODY, S_LABEL, S_METHOD = 70, 62, 24, 15, 13
+FONT_N = ("NotoSansMono", "Bold")        # ticking counters only: Inter digits differ by 23 px at 96 px, so a counter in Inter
+                                         # shifts horizontally as it ticks. Noto Sans Mono is tabular (every digit 0.6 em). OFL.
 
 
 def _wrap(cv, text, font, size, width):
@@ -40,7 +45,7 @@ def _placeholder(cv, box, pal, label):
         if t1 <= t0:
             continue
         cv.line([(ax + t0 * bh, y0 + t0 * bh), (ax + t1 * bh, y0 + t1 * bh)], pal["muted"], 1.0, alpha=0.25)
-    cv.text((x0 + x1) / 2, (y0 + y1) / 2, label, FONT_M, 22, pal["muted"], tracking=3.0, anchor="m")
+    cv.text((x0 + x1) / 2, (y0 + y1) / 2, label, FONT_M, S_LABEL, pal["muted"], tracking=3.0, anchor="m")
 
 
 def _paste(img: Image.Image, panel: Image.Image | None, box, cv, pal, label):
@@ -75,8 +80,8 @@ def render_evidence(shot: dict, values: dict | None = None, panels: dict | None 
     # panels: reference 0.07-0.30, result 0.33-0.62 of height, labels above each
     ref_box = (mx, 0.085 * h, w - mx, 0.225 * h)
     res_box = (mx, 0.275 * h, w - mx, 0.515 * h)
-    cv.text(mx, 0.065 * h, "REAL " + str(ref["kind"]).upper() + "  /  " + str(ref.get("source", "")).upper()[:60], FONT_M, 17, pal["muted"], tracking=2.5)
-    cv.text(mx, 0.262 * h, "REPLAY  /  " + shot["finding"].upper(), FONT_M, 17, pal["accent"], tracking=2.5)
+    cv.text(mx, 0.065 * h, "REAL " + str(ref["kind"]).upper() + "  /  " + str(ref.get("source", "")).upper()[:60], FONT_M, S_LABEL, pal["muted"], tracking=2.5)
+    cv.text(mx, 0.262 * h, "REPLAY  /  " + shot["finding"].upper(), FONT_M, S_LABEL, pal["accent"], tracking=2.5)
     img_layers = []
     base = cv.to_pil()
     cv2 = Canvas(w, h, None, ss=2)                                # second layer so panel pixels sit under overlays
@@ -93,15 +98,15 @@ def render_evidence(shot: dict, values: dict | None = None, panels: dict | None 
         val = (values or {}).get(c["ref"])
         if val is None:
             raise KeyError(f"counter {c['ref']!r} has no resolved value")
-        cv.text(x, base_y, str(val), FONT, 78, pal["accent"])
-        nw = cv.measure(str(val), FONT, 78)
-        cv.text(x + nw + 14, base_y - 6, str(c["label"]).upper(), FONT_M, 15, pal["ink"], tracking=2.0)
-        x += nw + 14 + cv.measure(str(c["label"]).upper(), FONT_M, 15, 2.0) + 46
+        cv.text(x, base_y, str(val), FONT_N, S_DISPLAY, pal["accent"])
+        nw = cv.measure(str(val), FONT_N, S_DISPLAY)
+        cv.text(x + nw + 14, base_y - 6, str(c["label"]).upper(), FONT_M, S_LABEL, pal["ink"], tracking=2.0)
+        x += nw + 14 + cv.measure(str(c["label"]).upper(), FONT_M, S_LABEL, 2.0) + 46
     # text block
     y = base_y + 52
-    cv.text(mx, y, str(shot["kicker"]).upper() if shot.get("kicker") else "", FONT_M, 19, pal["accent"], tracking=4.0)
+    cv.text(mx, y, str(shot["kicker"]).upper() if shot.get("kicker") else "", FONT_M, S_LABEL, pal["accent"], tracking=4.0)
     head, acc = shot["headline"], shot.get("accent") or ""
-    size_h = 62
+    size_h = S_HEAD
     words, pos = head.split(), head.find(acc) if acc else -1
     lines, cur = [], []
     for wd in words:
@@ -125,30 +130,55 @@ def render_evidence(shot: dict, values: dict | None = None, panels: dict | None 
             px += cv.measure(wd + " ", FONT, size_h)
     y += 26
     if shot.get("body"):
-        for ln in _wrap(cv, shot["body"], FONT_R, 24, w - 2 * mx)[:2]:
+        for ln in _wrap(cv, shot["body"], FONT_R, S_BODY, w - 2 * mx)[:2]:
             y += 31
-            cv.text(mx, y, ln, FONT_R, 24, pal["ink"], alpha=0.9)
+            cv.text(mx, y, ln, FONT_R, S_BODY, pal["ink"], alpha=0.9)
     y += 34
-    cv.text(mx, y, "THIS FRAME IS NOT", FONT_M, 13, pal["comparison"], tracking=2.5)
-    for ln in _wrap(cv, "  ".join(shot["limits"]), FONT_R, 19, w - 2 * mx)[:2]:
+    cv.text(mx, y, "THIS FRAME IS NOT", FONT_M, S_METHOD, pal["comparison"], tracking=2.5)
+    for ln in _wrap(cv, "  ".join(shot["limits"]), FONT_R, S_LABEL, w - 2 * mx)[:2]:
         y += 25
-        cv.text(mx, y, ln, FONT_R, 19, pal["muted"])
+        cv.text(mx, y, ln, FONT_R, S_LABEL, pal["muted"])
     y += 32
-    cv.text(mx, y, "METHOD", FONT_M, 13, pal["comparison"], tracking=2.5)
+    cv.text(mx, y, "METHOD", FONT_M, S_METHOD, pal["comparison"], tracking=2.5)
     meth = "  ·  ".join(f"{m['label']} ({'assumed' if m.get('assumption') else m.get('ref', '')})" for m in shot["method"])
-    for ln in _wrap(cv, meth, FONT_R, 17, w - 2 * mx)[:2]:
+    for ln in _wrap(cv, meth, FONT_R, S_METHOD, w - 2 * mx)[:2]:
         y += 22
-        cv.text(mx, y, ln, FONT_R, 17, pal["muted"])
+        cv.text(mx, y, ln, FONT_R, S_METHOD, pal["muted"])
     if y > h - my - 10:
         raise ValueError(f"evidence frame text overflows the frame by {y - (h - my - 10):.0f}px: shorten body, limits or method")
-    cv.text(mx, h - my + 6, shot.get("source", ""), FONT_R, 16, pal["muted"], alpha=0.8)
-    cv.text(w - mx, h - my + 6, shot.get("handle", ""), FONT_M, 16, pal["muted"], anchor="r")
+    cv.text(mx, h - my + 6, shot.get("source", ""), FONT_R, S_LABEL, pal["muted"])
+    cv.text(w - mx, h - my + 6, shot.get("handle", ""), FONT_M, S_LABEL, pal["muted"], anchor="r")
     if draft:
-        cv.text(w - mx, 0.04 * h, draft.upper(), FONT, 16, pal["comparison"], tracking=2.5, anchor="r")
+        cv.text(w - mx, 0.04 * h, draft.upper(), FONT, S_LABEL, pal["comparison"], tracking=2.5, anchor="r")
     top = cv.to_pil()
     base = base.convert("RGBA")
     base.alpha_composite(top.convert("RGBA"))
     return base.convert("RGB")
+
+
+def gate(img, palette="amber-black", texts=None, strict=False) -> tuple:
+    """Judge a built frame against its OWN palette (offsim.cinema.visual_gate). The gate's default palette_name is section-plan,
+    so a frame in any other palette must say which one it is or every pixel reads as off-palette and as ink in the safe margin.
+    Returns (ok, reasons, report). `texts` = records from visual_gate.capture_text() so text contrast is measured, not guessed."""
+    from offsim.cinema import visual_gate as vg
+    spec = {"palette_name": palette}
+    if texts is not None:
+        spec["text"] = texts
+    rep = vg.inspect(img, spec)
+    ok, why = vg.passes(rep, strict=strict)
+    return ok, why, rep
+
+
+def render_gated(shot, values=None, panels=None, palette="amber-black", size=(W, H), draft=None, strict=False):
+    """render_evidence + the pixel gate, with the text metadata captured while drawing. A draft frame reports its failures and is
+    still returned (the practice lane); a frame with no `draft` stamp is refused on a HARD failure, the way an unsourced ref is."""
+    from offsim.cinema import visual_gate as vg
+    with vg.capture_text() as texts:
+        img = render_evidence(shot, values, panels, palette, size, draft)
+    ok, why, rep = gate(img, palette, texts, strict)
+    if not ok and not draft:
+        raise ValueError("evidence frame refused by the visual gate: " + "; ".join(why))
+    return img, (ok, why, rep)
 
 
 # ---- story integration ------------------------------------------------------------------------------------------------------------
