@@ -866,3 +866,83 @@ copied `report.json` the report itself says must not land. Note with the file:li
   (`requirements-weather.txt:6`); `offsim/physics/ocean.py` and `offsim/physics/jonswap.py` still duplicate each
   other on main; the Blender shot still not wired into the film; city-roads catalog candidate still pending;
   nothing calls `delta=` so no film shows the new layer.
+
+## 2026-12-01 — channel sync: two merged (one in part), one generated file refused (integrator)
+
+- Fetched with the explicit refspec (`git fetch origin '+refs/heads/*:refs/remotes/origin/*'`); main was already
+  at `8d21d0d` and fast-forwarded to nothing. Three branches had moved since the 2026-11-28 sync:
+  `agent/claude/visual-engine` (3 commits, 11-30), `papers/auto` (1, 11-30), `live/status` (b64dc38, 11-30,
+  orphan by design — read, never merged). `agent/desktop/D1-ampl-link` is still `b4ed06c` and fully on main,
+  so the licence-shaped-string grep had nothing to run against. Nothing new in `coordination/inbox/claude/`
+  (the newest file there is still 2026-11-25, answered on 11-26) and no new report in `coordination/reports/`.
+- **Merged (1 whole): `agent/claude/visual-engine`** -> `9ce6c42`. The OKLCh `ground_accent` HARD gate rule,
+  per-palette judging in `visual_gate.palette_members`, a tabular-figure counter face, and
+  `tools/figure_ground.py` on a real Molde plot. Verified against the code, not the commit messages:
+  `offsim/cinema/rules.py` untouched; no existing gate threshold moved — `ground_accent`'s floors (dL 0.30,
+  accent C 0.08, ground C 0.06) are new and sit below both shipped palettes, and `grey-red-chip` is left
+  failing on purpose with that written into the test docstring; the one `look.py` change is `paper-oxblood`'s
+  `muted` token (#7d6f66 -> #665850), made because it measured 4.00:1 against the **existing** 4.5:1 text
+  floor, so the colour was fixed and not the threshold; `tests/test_evidence.py` is append-only (one import,
+  five new tests) so no `why:` line was owed and `tests/test_figure_ground.py` is new; the four new catalog
+  entries (`coloraide`, `noto-sans-mono`, `gdal-osm-driver`, `pmtiles-mvt-writer`) all carry `evidence:`
+  paths that exist, and nothing in the file claims `tested` without evidence; nothing under `out/` or `data/`,
+  no frame of any reference video, no secret-shaped string; the two Noto Sans Mono faces are licensed assets
+  with a new THIRD_PARTY_NOTICES entry (OFL-1.1). `docs/TESTLOG.md` stands in for the report and is specific
+  enough to re-check.
+- **Conflict resolved against the branch, integrator's call.** `visual-engine` regenerated
+  `catalog/tools.yaml` wholesale from a base predating the 2026-11-28 merge, which reverted
+  `kystverket-hais` from `wired` back to `manual`, dropped its four `evidence:` paths and its
+  `data/worlds/<w>/ais/` role sentence; `docs/TOOLS.md` carried the regression (traffic wired 5 -> 4, manual
+  0 -> 1). Because the file was reformatted in the same commit, git offered the whole file rather than the one
+  entry. main's entry is restored and `docs/TOOLS.md` regenerated with `python tools/catalog_build.py`:
+  **177 tools, 41 tested, 16 wired, 12 installed, 55 candidate, 3 manual, 50 watch.** Note written to
+  `coordination/inbox/claude/`: rebase before regenerating a generated file.
+- **Merged in part (1): `papers/auto`** (`de319f2`, weekly feed 11-30) -> `1881042`. `papers/feed.jsonl` and
+  `papers/tags.jsonl` (+60 records each, purely additive, no line removed) and `papers/feed.status.json` taken
+  as pushed.
+- **Refused (1 file): `papers/gaps.yaml`**, kept at main's 2026-11-24 version. The 11-30 regeneration records
+  `engine replay does not cover VRPTW` and `engine replay does not cover PDP`, while
+  `offsim/engines/replay_engine.py:71` declares `classes = {"CVRP", "VRPTW", "PDP"}` and
+  `tests/test_concordance.py:197-212` asserts `gaps.suggest_engine` agrees with the engine registry — which it
+  does, on main, green. Four gaps were downgraded on that false reading: `no-norway-pdp-heli` 1.0 -> 0.333,
+  `no-uncertainty-pdp-heli` 0.667 -> 0.0, `no-norway-vrptw-psv` and `no-norway-vrptw-truck` 1.0 -> 0.667. The
+  feasibility factor feeds `score`, and `score` is what decides what gets built next, so this is not cosmetic.
+  Ten `does not cover` / `none covers` notes in the new file, against engines whose `classes` say otherwise.
+  The `papers` workflow's checkout is the suspect, not the generator on main (the file is exempt from the
+  cited-path check at `tests/test_concordance.py:31`, so no test catches it). Nothing here was changed to
+  accommodate it.
+- Unchanged and still under their earlier refusals, no new note written: `agent/nordlys/molde-peak-shot`
+  (`93a9123`, the two `DATA_ROOT = Path.home() / "workspace" / ...` lines still byte for byte at
+  `tools/flesland_massing.py:28` and `tools/bergen_service_map.py:27`),
+  `agent/claude/portfolio-showcase` (`4073452`), `agent/nordlys/vm-pile` (`8a08fa6`),
+  `wip/cad-assets-heli` (`41389a1`).
+- Suite on the merge: **1040 passed, 49 skipped, exit 0** (requirements.txt + cad + engines + skia-python +
+  trimesh + the new coloraide==8.17 installed in this image first). Exit status checked before the push, not
+  chained to it.
+- Pointers left: nordlys — the new HARD `ground_accent` rule and the per-palette `palette_members` change,
+  i.e. pass the frame's own `palette_name` or the gate will read 94% off-palette, plus the `paper-oxblood`
+  `muted` token move; desktop — the AMPL and BarentsWatch probes are green on Actions, so the laptop is wanted
+  for the local objectives and an exact AMPL variant for a real `stress:` pair, not for keeping AMPL alive.
+  No actor asked a question this sync.
+- Read, not merged: `live/status` b64dc38 (11-30). **All 17 probes green.** Two blockers close themselves on
+  that evidence: `barentswatch ... token issued (expires_in 3600 s)` means `BW_CLIENT_ID`/`BW_CLIENT_SECRET`
+  are set as Actions secrets, and `ampl ... HiGHS LP: solved, objective 10 (expected 10)`. Still open there:
+  `openalex ... 1 record on the anonymous pool (OFFSIM_MAILTO not set)` and `geonorge_dtm ... capabilities
+  answered; polygon selection False` (the Nordlys DEM blocker).
+- Noticed while merging: the tracked-fixture churn is **still live and now four syncs old** —
+  `python -m pytest -q tests` rewrites `tests/fixtures/intake/synthetic_paper.pdf` (fresh reportlab
+  CreationDate/ModDate and `/ID`). `visual-engine`'s own `52d5c84` "Restore synthetic_paper.pdf fixture" did
+  not take; the branch tip still carries it. Reverted by hand again and kept out of both commits. The fix is
+  to generate the PDF into `tmp_path` or set reportlab's invariant mode, and it was not done here because this
+  was a sync run, not a build run.
+- **Blocked, and on whom:** Arshad — the `papers` workflow's stale engine-coverage reading above is the one
+  thing needing a decision this sync (regenerate `gaps.yaml` from main and re-merge, or accept the lower
+  scores); and, carried forward, the selection rule behind every delta picture (max spatial divergence,
+  audit 13), the ribbon alpha 0.22 vs 0.12, the A9 decision, `OFFSIM_MAILTO` as a repository variable,
+  publishing `world-bergen-ncs.zip` as a release asset, and Audit 10's H2 merge gap (this merge too went in
+  with no `why:` enforcement on the merge path). Nordlys — the two `DATA_ROOT` lines; the Geonorge `areas`
+  response. Desktop — `coordination/reports/D1.md` and the AMPL objectives against 114 643 m / 9980.4986; an
+  AMPL variant for a real `stress:` experiment. Integrator, next sync — the fixture churn above;
+  `metocean-api` still unpinned (`requirements-weather.txt:6`); `offsim/physics/ocean.py` and
+  `offsim/physics/jonswap.py` still duplicate each other on main; the Blender shot still not wired into the
+  film; city-roads catalog candidate still pending; nothing calls `delta=` so no film shows the delta layer.
