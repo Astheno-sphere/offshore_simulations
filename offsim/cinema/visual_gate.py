@@ -70,9 +70,9 @@ GATE_SPEC = {
                "measurement (equivalent width 0.90-1.45 px at 1080 wide). Brief V1 said 1 px: the references measure 0.90-0.98 on muted type, so 1 px would fail them",
     },
     "ground_accent": {
-        "min_dl": 0.30,                    # D: the accent must out-light the ground by 0.30 in OKLCh L (amber-black measures 0.60, section-plan 0.44)
-        "min_accent_c": 0.08,              # D: below this the "accent" is a grey and cannot carry the data (amber-black 0.137, section-plan 0.112)
-        "max_ground_c": 0.06,              # D: a base above this is a colour, not a ground (amber-black 0.003, section-plan 0.035)
+        "min_dl": 0.30,                    # D: the accent must out-light the ground by 0.30 in OKLCh L (measured: amber-black 0.60, section-plan 0.50, charcoal-orange 0.47; grey-red-chip 0.11 fails)
+        "min_accent_c": 0.08,              # D: below this the "accent" is a grey and cannot carry the data (measured: amber-black 0.142, section-plan 0.148, oxblood-gold 0.122)
+        "max_ground_c": 0.06,              # D: a base above this is a colour, not a ground (measured: amber-black 0.004, section-plan 0.037, oxblood-gold 0.040)
         "min_comparison_dl": 0.15,         # SOFT: the comparison colour must separate from the ground too, or the B-vs-A read collapses
         "src": "VISUAL_DEFINITIONS section 16 AB1 (muted base, emissive data) stated in OKLCh; floors set below the two shipped palettes",
     },

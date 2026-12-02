@@ -104,3 +104,21 @@ def test_checker_catches_what_it_should():
     assert violations("from urllib.request import urlopen", "offsim.engines.x", e)
     assert violations("from offsim.feed import rss", "offsim.engines.x", e)
     assert not violations("import pandas, simpy\nfrom offsim.contract import kpis", "offsim.engines.x", e)
+
+
+def test_deck_draw_is_strict_unless_warming_up():
+    """A frame that is captured must have all layers loaded. The loader used to resolve as success after 200 redraws with layers
+    still unloaded, so a frame with missing tiles or models passed silently. Now draw() rejects by default; only the warm-up and
+    --check (which read __layers() themselves) opt out."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "offsim" / "render_deck"
+    js, py = (root / "src" / "app.js").read_text(), (root / "render.py").read_text()
+    assert "window.draw = (t, strict = true) => new Promise((resolve, reject)" in js
+    assert "reject(new Error(" in js and "tries++ > MAX_REDRAWS" in js
+    assert not re.search(r"tries\+\+ > \d+\) resolve\(\)", js), "the silent give-up path is back"
+    captured = [ln for ln in py.splitlines() if "window.draw({t0 + (t1 - t0)" in ln]
+    assert captured and all(", false)" not in ln for ln in captured), "captured frames must stay strict"
+    for ln in py.splitlines():
+        if "window.draw(" in ln and "t0 + (t1 - t0)" not in ln and "still" not in ln:
+            assert ", false)" in ln, f"warm-up/check draws must opt out explicitly: {ln.strip()}"

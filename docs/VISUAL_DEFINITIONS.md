@@ -161,3 +161,22 @@ Sources: reel on Dubai walkability (AB1), carousel on informal cities (AB2), car
 - Sound belongs to the film in his reels (minimal electronic tied to the data); ours is silent-first and unlicensed music is not allowed. | AB4, AB5 | open
 - Not seen in any of five posts: neural-network simulation. His fields are numerical solvers and network analyses. A learned surrogate would be our own research direction, not a studied one. | AB1-5 | note
 
+
+## 17. Learned by building (practice lane, Molde figure-ground, 2026-12)
+
+Each line is a rule that arrived with a frame and a test. Format `rule | source | status`.
+
+- A frame is judged in its own palette. The gate default was `section-plan`, so frames in other palettes read as 94% off-palette and ink flooding the margins. Thread `palette_name` through `inspect`; derive the extras per palette. | `tests/test_evidence.py` gate-own-palette | adopted
+- Muted ground and accent are separated in OKLCh (`coloraide`): accent lighter than ground by dL >= 0.30, accent chroma >= 0.08, ground chroma <= 0.06; the comparison colour at least dL 0.15 off the ground. Measured: amber-black dL 0.60, neon-black 0.70, paper-oxblood 0.54, section-plan 0.50, charcoal-orange 0.47, oxblood-gold 0.49; grey-red-chip 0.11 fails and is left failing. | `offsim/cinema/visual_gate.py` `ground_accent` | adopted
+- When a palette fails a floor, fix the palette token, never the floor (paper-oxblood muted was 4.00:1, now 4.99:1). | TESTLOG 2026-12-01 | adopted
+- Tickers and counters use a tabular face (Noto Sans Mono Bold, OFL). Inter digits spread 90 to 141 px at 70 px, so the number jitters as it ticks. | `tests/test_evidence.py` tabular test | adopted
+- One type scale per template: display 70, head 62, body 24, label 15, method 13. No eighth size. | `offsim/motion/evidence.py` `S_*` | adopted
+- Text contrast is measured from captured text boxes, not guessed from pixels. Text at reduced alpha counts at its blended colour; no faded text below the floor. | `visual_gate.capture_text` | adopted
+- A placeholder panel is honest only on a stamped DRAFT. The renderer refuses an unstamped frame with a missing panel, and `story` reports a panel with no image on disk. The pixel gate cannot see an empty frame (hatching satisfies edge density). | `test_placeholder_panel_only_on_a_stamped_draft` | adopted
+- Strict capture: `draw(t, strict=true)` rejects after 200 redraws with unloaded layers; only warm-up and `--check` pass `false`. Captured frames use `page.screenshot` because the frame includes the DOM clock and KPIs. | `test_deck_draw_is_strict_unless_warming_up` | adopted
+- Provenance is a colour channel: sourced height = accent, assumed (levels x3) = comparison, none = muted ground. The headline states the true gap. Molde window: 914 none, 329 levels x3, 1 sourced tag. | `tools/figure_ground.py` | adopted
+- Choose the plot by built area, not building count; window about 450 m. Count picks dense sheds. | `densest_window(by="area")` | adopted
+- A leader line is routed over empty ground or omitted; it never crosses a building. | `tests/test_figure_ground.py` | adopted
+- Practice lane: real geometry, gate, look, fix, repeat. Output is DRAFT, NOT REPORTABLE until a `report:` ref exists. | this section | adopted
+- Retracted: "use toDataURL / preserveDrawingBuffer" (the frame includes DOM) and "hook unused" (draw already awaits onAfterRender). The Irina film does not use deck.gl; shots 4 to 7 and 9 are 2D and need no world data. | session notes | closed
+- Open weakness: the gate cannot judge picture quality (flat frames pass). Compare with the reference by eye until a relief, water and shadow pass exists. | docs/AUDIT.md | open

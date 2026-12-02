@@ -147,7 +147,11 @@ function agentLayers(now, t) {
 
 // textures and models load asynchronously: wait until every layer reports loaded before capture
 const allLoaded = () => (deck.layerManager ? deck.layerManager.getLayers() : []).every((l) => l.isLoaded);
-window.draw = (t) => new Promise((resolve) => {
+// A frame that is captured must be a frame whose layers all loaded. `strict` (default) turns "gave up waiting" into a rejection the
+// capture loop sees, instead of a silent success with tiles or models missing (STYLE_REFERENCE: refuse, do not render). The warm-up
+// and --check pass strict=false because there async layers are expected to still be loading and the caller inspects __layers().
+const MAX_REDRAWS = 200;
+window.draw = (t, strict = true) => new Promise((resolve, reject) => {
   VIEW = cameraAt(t);
   const now = positions(t);
   const layers = [
@@ -184,7 +188,14 @@ window.draw = (t) => new Promise((resolve) => {
   document.getElementById('kpis').innerHTML = k.join('');
   let tries = 0;
   deck.setProps({layers, viewState: VIEW, onAfterRender: () => {
-    if (allLoaded() || tries++ > 200) resolve(); else setTimeout(() => deck.redraw(true), 15);
+    if (allLoaded()) { resolve(); return; }
+    if (tries++ > MAX_REDRAWS) {
+      const missing = deck.layerManager.getLayers().filter((l) => !l.isLoaded).map((l) => l.id);
+      if (strict) reject(new Error(`draw(t=${t}): ${missing.length} layer(s) not loaded after ${MAX_REDRAWS} redraws: ${missing.join(', ')}`));
+      else resolve();
+      return;
+    }
+    setTimeout(() => deck.redraw(true), 15);
   }});
   deck.redraw(true);
 });

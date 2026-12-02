@@ -74,9 +74,9 @@ async def check(scene, times=None):
         await pg.wait_for_function("window.ready === true", timeout=60_000)
         layers = []
         for t in times:
-            await pg.evaluate(f"window.draw({t})")
+            await pg.evaluate(f"window.draw({t}, false)")      # non-strict: this function reports not_loaded itself
             await pg.wait_for_timeout(500)
-            await pg.evaluate(f"window.draw({t})")
+            await pg.evaluate(f"window.draw({t}, false)")
             layers = await pg.evaluate("window.__layers()")
         await b.close()
     return {"errors": errors, "layers": layers}
@@ -101,7 +101,7 @@ async def capture(scene, frames_dir, fps, seconds, still=False):
         await pg.wait_for_function("window.ready === true", timeout=60_000)
         # warm-up: sprites and glTF models load asynchronously after the first draw
         for _ in range(3):
-            await pg.evaluate(f"window.draw({t0})")
+            await pg.evaluate(f"window.draw({t0}, false)")     # warm-up is non-strict; every captured frame below is strict
             await pg.wait_for_timeout(700)
         for f in range(n):
             await pg.evaluate(f"window.draw({t0 + (t1 - t0) * f / max(n - 1, 1)})")
