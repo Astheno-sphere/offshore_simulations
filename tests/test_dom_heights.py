@@ -71,3 +71,26 @@ def test_dom_order_goes_to_dom_raw_and_needs_a_uuid(tmp_path, monkeypatch):
     r = fw.kartverket_dom((10.2, 58.95, 11.05, 59.95), tmp_path, {"metadata_uuid": "u"}, wait_s=60, poll_s=0)
     assert r["files"] == ["kartverket_dom_0.tif"] and (tmp_path / "dom_raw/kartverket_dom_0.tif").exists()
     assert not (tmp_path / "dem_raw").exists()                       # a surface model never becomes terrain
+
+
+def test_nodata_footprint_is_absent_not_extruded_and_mismatched_grids_are_refused(tmp_path):
+    tr = from_origin(500000, 6900100, 1.0, 1.0)
+    dtm = np.full((100, 100), 20.0)
+    dom = dtm + 10.0
+    dom[:, 50:] = -9999.0                                           # no laser project east of col 50: nodata
+    _tif(tmp_path / "dom.tif", dom, tr)
+    _tif(tmp_path / "dtm.tif", dtm, tr)
+    g = gpd.GeoDataFrame({"height": [None, None], "building:levels": [None, "4"],
+                          "geometry": [_footprint(tr, 11, 11, 29, 29), _footprint(tr, 61, 11, 79, 29)]}, crs=4326)
+    out = apply_dom_heights(add_height_m(g), tmp_path / "dom.tif", tmp_path / "dtm.tif")
+    assert out.dom_status.tolist() == ["measured", "absent_no_coverage"] and out.dom_coverage.iloc[1] == 0.0
+    assert out.height_src.iloc[1].startswith("levels_x") and out.height_assumption.iloc[1]   # falls back to a NAMED assumption
+    man = out.attrs["height_manifest"]
+    assert man["derived"] and man["dom_method"] == "Bin with Maximum Value" and man["assumptions"]["percentile"]["assumption"]
+    assert "NN2000" in man["datum_note"] and man["n"] == {"measured": 1, "absent_no_coverage": 1}
+    _tif(tmp_path / "dtm_utm33.tif", dtm, tr, crs="EPSG:25833")
+    with pytest.raises(ValueError, match="different frames"):
+        apply_dom_heights(g, tmp_path / "dom.tif", tmp_path / "dtm_utm33.tif")
+    _tif(tmp_path / "dtm_2m.tif", dtm[::2, ::2], from_origin(500000, 6900100, 2.0, 2.0))
+    with pytest.raises(ValueError, match="different resolution"):
+        apply_dom_heights(g, tmp_path / "dom.tif", tmp_path / "dtm_2m.tif")

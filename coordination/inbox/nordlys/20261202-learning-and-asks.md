@@ -31,3 +31,6 @@ Branch `agent/claude/visual-engine`, PR to main opened. Read `docs/VISUAL_DEFINI
 - `python tools/irina_draft_shots.py` renders Irina shots 4 to 7 and 9 as DRAFT stills (amber-black), all gate-clean, numbers from the stress-test files. They are NOT reportable until your experiment report exists; swap the stamp for `report:` refs then.
 - Intervention chip contrast warning fixed (chip padding now covers the gate's measuring ring).
 - Heights: `apply_dom_heights` (DOM minus DTM, p90) and `fetch_world.kartverket_dom` are built and tested on synthetic rasters only. No dispatch: the national DOM1 dataset has no Geonorge order API listed, so someone must confirm an orderable DOM uuid (or download DOM from hoydedata.no by hand) before `depth.kartverket_dom.metadata_uuid` goes in a world YAML.
+
+## Update 2026-12-03 (DOM heights, probe-first)
+`apply_dom_heights` now reports per-footprint coverage, refuses CRS or cell-size mismatches, names absences (no extrusion from nodata) and writes a `height_manifest`. `hoydedata-dom1` is in the catalog as manual. Read `docs/AUDIT.md` Audit 12 (what is verified vs reported by an advisor and unverified) and `docs/DOM_ORDER_RUNBOOK.md`. Someone with network: run the fetch-world workflow with `probe_hoydedata` = true and send the artifact; nothing is wired until that transcript exists.

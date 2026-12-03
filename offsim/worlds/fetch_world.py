@@ -43,6 +43,7 @@ Endpoint status (see docs/TESTLOG.md; the sandbox cannot reach these hosts, so n
 """
 import argparse
 import io
+import datetime
 import json
 import re
 import subprocess
@@ -453,6 +454,30 @@ def kartverket_dom(bbox, out, cfg=None, wait_s=1800, poll_s=15):
     return kartverket_dtm(bbox, out, cfg, wait_s, poll_s, prefix="kartverket_dom", subdir="dom_raw", label="Kartverket DOM")
 
 
+HOYDEDATA_REST = "https://hoydedata.no/arcgis/rest/services"
+HOYDEDATA_PROBE_SERVICES = ("NHM_DOM_25832", "NHM_DTM_25832", "NHM_DTM_TOPOBATHY_25832")
+
+
+def probe_hoydedata(base=HOYDEDATA_REST, services=HOYDEDATA_PROBE_SERVICES, timeout=60):
+    """Read-only probe for a networked runner: GET the ArcGIS REST service list and each named ImageServer's JSON (extent, cell size,
+    pixel type, nodata). Prints a verbatim transcript and returns it as a dict. Downloads no raster, orders nothing, accepts nothing:
+    acceptance of any source is a later commit whose `why:` cites this transcript. UNRUN: the Claude workspace cannot reach hoydedata.no."""
+    out = {"base": base, "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "requests": []}
+    urls = [f"{base}?f=json"] + [f"{base}/{n}/ImageServer?f=json" for n in services]
+    for u in urls:
+        rec = {"url": u}
+        try:
+            req = urllib.request.Request(u, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read(200_000).decode("utf-8", "replace")
+                rec |= {"status": r.status, "content_type": r.headers.get("Content-Type"), "body": body[:6000]}
+        except Exception as ex:                                       # a refusal is data, not a crash
+            rec |= {"status": getattr(ex, "code", None), "error": repr(ex)[:300]}
+        out["requests"].append(rec)
+        print(json.dumps(rec, indent=1, ensure_ascii=False))
+    return out
+
+
 def kartverket_seabed(bbox, out, cfg=None):
     """Kartverket seabed terrain 5/25/50 m (WCS)."""
     raise NotImplementedError("endpoint unverified: Kartverket seabed terrain WCS URL/coverage ids not confirmed; "
@@ -519,6 +544,7 @@ def pull(world, dest=None, raw_dem=False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--world")
+    ap.add_argument("--probe-hoydedata", metavar="OUT_JSON", help="read-only probe of hoydedata.no ArcGIS ImageServers; writes the transcript and exits")
     ap.add_argument("--out")
     ap.add_argument("--pull")
     ap.add_argument("--metocean", nargs=2, metavar=("START_UTC", "HOURS"), help="also subset wind/wave/current, e.g. 2024-01-10T00:00 48")
@@ -546,6 +572,9 @@ if __name__ == "__main__":
     ap.add_argument("--gtfs", action="store_true", help="download Entur aggregated GTFS and clip it to the bbox -> <out>/gtfs")
     ap.add_argument("--gtfs-zip", metavar="FILE", help="use this local GTFS zip instead of downloading (implies --gtfs)")
     a = ap.parse_args()
+    if a.probe_hoydedata:
+        Path(a.probe_hoydedata).write_text(json.dumps(probe_hoydedata(), indent=1, ensure_ascii=False))
+        raise SystemExit(0)
     if a.pull:
         pull(a.pull, a.out, raw_dem=a.depth)
     else:

@@ -43,6 +43,11 @@ on:
         required: false
         default: false
         type: boolean
+      probe_hoydedata:
+        description: "Read-only: GET hoydedata.no ArcGIS service list + DOM/DTM/TOPOBATHY ImageServer JSON, upload the transcript as an artifact, fetch nothing else"
+        required: false
+        default: false
+        type: boolean
       ais_url:
         description: "Optional: link to a Kystverket HAIS GeoParquet/CSV (from the HAIS order e-mail) -> ais/calibration.json in the world zip"
         required: false
@@ -63,6 +68,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install geopandas shapely pyproj pyyaml numpy xarray netCDF4 scipy
+      - name: Probe hoydedata (read-only, transcript only)
+        if: ${{ inputs.probe_hoydedata }}
+        run: |
+          pip install pyyaml
+          python -m offsim.worlds.fetch_world --probe-hoydedata hoydedata_probe.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.probe_hoydedata }}
+        with: {name: hoydedata-probe, path: hoydedata_probe.json}
       - name: Resolve world name
         id: w
         env:
@@ -76,9 +89,10 @@ jobs:
           fi
           echo "name=$slug" >> "$GITHUB_OUTPUT"
       - name: Install OSM/AIS readers
-        if: ${{ inputs.osm || inputs.ais_url != '' || inputs.place != '' || inputs.modes != 'sea' }}
+        if: ${{ !inputs.probe_hoydedata && (inputs.osm || inputs.ais_url != '' || inputs.place != '' || inputs.modes != 'sea') }}
         run: pip install -r requirements-gis.txt pandas pyarrow
       - name: Fetch
+        if: ${{ !inputs.probe_hoydedata }}
         env:
           MO_START: ${{ inputs.metocean_start }}
           MO_HOURS: ${{ inputs.metocean_hours }}
@@ -103,6 +117,7 @@ jobs:
             python -m offsim.worlds.fetch_world --world ${{ inputs.world }} --out world $args
           fi
       - name: BarentsWatch latest positions (only when the secrets exist)
+        if: ${{ !inputs.probe_hoydedata }}
         env:
           BW_CLIENT_ID: ${{ secrets.BARENTSWATCH_AIS_CLIENT_ID || secrets.BARENTSWATCH_CLIENT_ID || secrets.BW_CLIENT_ID }}
           BW_CLIENT_SECRET: ${{ secrets.BARENTSWATCH_AIS_CLIENT_SECRET || secrets.BARENTSWATCH_CLIENT_SECRET || secrets.BW_CLIENT_SECRET }}
@@ -111,6 +126,7 @@ jobs:
           mkdir -p world/ais
           python -m offsim.traffic.barentswatch --latest world/ais/barentswatch_latest.json
       - name: Publish release world-${{ steps.w.outputs.name }}
+        if: ${{ !inputs.probe_hoydedata }}
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           cd world && zip -q -r ../world-${{ steps.w.outputs.name }}.zip . && cd ..

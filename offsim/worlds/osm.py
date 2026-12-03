@@ -98,11 +98,26 @@ def add_height_m(gdf, level_height_m: float = LEVEL_HEIGHT_M):
     return out
 
 
-def apply_dom_heights(gdf, dom_path, dtm_path, pct: float = 90.0, min_height_m: float = 2.0):
+DOM_CREDIT = "Hoydedata DOM1/DTM1 (C) Kartverket, CC BY 4.0; footprints (c) OpenStreetMap contributors (ODbL)"
+DOM_METHOD = "Bin with Maximum Value"          # Kartverket DOM1 metadata: max point per cell, noise classes removed
+
+
+def apply_dom_heights(gdf, dom_path, dtm_path, pct: float = 90.0, min_height_m: float = 2.0, min_coverage: float = 0.5):
     """Measured building heights: the `pct` percentile of (DOM - DTM) inside each footprint (EPSG:4326 gdf, rasters in a metric CRS).
-    A footprint gets height_src "dom_minus_dtm_p90", height_assumption False, only when it has no `height` tag (a tag wins) and the
-    measurement is finite and at least `min_height_m` (below that it is ground or noise, left as it was). DTM is resampled onto the
-    DOM grid. Returns a copy; footprints with no raster overlap are unchanged."""
+
+    What the number is. DOM is a max-bin surface (`DOM_METHOD`), so canopy, cranes and roof furniture are in it; the p90 of the
+    difference is a roof proxy with a vegetation-overhang bias, not a surveyed eave or ridge height. `pct` and `min_height_m` and
+    `min_coverage` are assumptions (see `height_manifest["assumptions"]`).
+    Datum. DOM and DTM are both NN2000, so DOM - DTM cancels the vertical datum: a derived height does not inherit the repo's
+    illustration-grade DATUM_OFFSETS_M, unlike an absolute elevation.
+    Coverage. DOM1/DTM1 exist only where a laser project exists (only DTM10 is national), so a footprint can sit on nodata. Per
+    footprint `dom_coverage` is the share of its cells with both surfaces valid; below `min_coverage` the footprint is ABSENT
+    (`dom_status` "absent_no_coverage"): nothing is extruded from it and its height stays whatever the tag or levels gave it, with that
+    source named. A footprint outside both rasters is "absent_no_overlap".
+    Refusals. Rasters must share a CRS and cell size; otherwise ValueError (no silent resampling across epochs or resolutions).
+    A `height` tag wins over a measurement ("tag_wins"); a measurement under `min_height_m` is ground or noise ("below_floor").
+    Output columns: height_m, height_src ("dom_minus_dtm_p90" when measured), height_assumption, dom_coverage, dom_status; the
+    provenance block is `out.attrs["height_manifest"]` (derived: True)."""
     import rasterio
     from rasterio.enums import Resampling
     from rasterio.mask import mask as rmask
@@ -111,29 +126,56 @@ def apply_dom_heights(gdf, dom_path, dtm_path, pct: float = 90.0, min_height_m: 
     out = gdf.copy()
     if "height_src" not in out.columns:
         out = add_height_m(out)
-    with rasterio.open(dom_path) as dom, rasterio.open(dtm_path) as dtm, WarpedVRT(
-            rasterio.open(dtm_path), crs=dom.crs, transform=dom.transform, width=dom.width, height=dom.height,
-            resampling=Resampling.bilinear) as dtm_on_dom:
-        geoms = out.to_crs(dom.crs).geometry
-        for idx, g in zip(out.index, geoms):
-            if out.at[idx, "height_src"] == "height_tag" or g is None or g.is_empty:
-                continue
-            try:
-                a, _ = rmask(dom, [g], crop=True, filled=False, nodata=dom.nodata)
-                b, _ = rmask(dtm_on_dom, [g], crop=True, filled=False, nodata=dtm_on_dom.nodata)
-            except ValueError:                                     # footprint outside the rasters
-                continue
-            if a.shape != b.shape:
-                continue
-            d = np.ma.filled((a[0] - b[0]).astype(float), np.nan)
-            d = d[np.isfinite(d)]
-            if d.size == 0:
-                continue
-            h = float(np.percentile(d, pct))
-            if h >= min_height_m:
+    out["dom_coverage"] = np.nan
+    out["dom_status"] = ""
+    with rasterio.open(dom_path) as dom, rasterio.open(dtm_path) as dtm:
+        if dom.crs != dtm.crs:
+            raise ValueError(f"DOM crs {dom.crs} != DTM crs {dtm.crs}: refusing to subtract surfaces from different frames")
+        if not (np.isclose(dom.res[0], dtm.res[0]) and np.isclose(dom.res[1], dtm.res[1])):
+            raise ValueError(f"DOM cell {dom.res} != DTM cell {dtm.res}: refusing to subtract surfaces of different resolution")
+        manifest = {"derived": True, "dom_source": str(dom_path), "dtm_source": str(dtm_path), "dom_method": DOM_METHOD,
+                    "percentile": pct, "footprint_source": "OSM (ODbL)", "cell_m": [float(dom.res[0]), float(dom.res[1])],
+                    "crs": str(dom.crs), "credit": DOM_CREDIT,
+                    "datum_note": "DOM - DTM cancels the NN2000 offset; DATUM_OFFSETS_M does not propagate into derived heights",
+                    "assumptions": {"percentile": {"assumption": True, "why": "robustness against canopy and cranes over a max-bin surface"},
+                                    "min_height_m": {"assumption": True, "why": "below this the difference is ground or noise"},
+                                    "min_coverage": {"assumption": True, "why": "a height from a mostly empty window is an absence", "value": min_coverage}}}
+        with WarpedVRT(dtm, crs=dom.crs, transform=dom.transform, width=dom.width, height=dom.height,
+                       resampling=Resampling.nearest) as dtm_on_dom:      # same CRS and cell size: aligns extent only
+            geoms = out.to_crs(dom.crs).geometry
+            for idx, g in zip(out.index, geoms):
+                if out.at[idx, "height_src"] == "height_tag":
+                    out.at[idx, "dom_status"] = "tag_wins"
+                    continue
+                if g is None or g.is_empty:
+                    out.at[idx, "dom_status"] = "absent_no_overlap"
+                    continue
+                try:
+                    a, _ = rmask(dom, [g], crop=True, filled=False, nodata=dom.nodata)
+                    b, _ = rmask(dtm_on_dom, [g], crop=True, filled=False, nodata=dtm_on_dom.nodata)
+                except ValueError:                                     # footprint outside the rasters
+                    out.at[idx, "dom_status"] = "absent_no_overlap"
+                    continue
+                if a.shape != b.shape:
+                    out.at[idx, "dom_status"] = "absent_no_overlap"
+                    continue
+                d = np.ma.filled((a[0] - b[0]).astype(float), np.nan)
+                n_all = d.size
+                d = d[np.isfinite(d)]
+                cov = float(d.size / n_all) if n_all else 0.0
+                out.at[idx, "dom_coverage"] = cov
+                if cov < min_coverage:
+                    out.at[idx, "dom_status"] = "absent_no_coverage"
+                    continue
+                h = float(np.percentile(d, pct))
+                if h < min_height_m:
+                    out.at[idx, "dom_status"] = "below_floor"
+                    continue
                 out.at[idx, "height_m"] = h
                 out.at[idx, "height_src"] = f"dom_minus_dtm_p{pct:g}"
                 out.at[idx, "height_assumption"] = False
+                out.at[idx, "dom_status"] = "measured"
+    out.attrs["height_manifest"] = manifest | {"n": {k: int(v) for k, v in out["dom_status"].value_counts().items()}}
     return out
 
 

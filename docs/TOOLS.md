@@ -1,7 +1,7 @@
 # Tool catalog
 
 Generated from [`catalog/tools.yaml`](../catalog/tools.yaml) by `tools/catalog_build.py`; edit the YAML, not this file.
-177 tools · 41 tested · 15 wired · 12 installed · 55 candidate · 4 manual · 50 watch.
+178 tools · 41 tested · 15 wired · 12 installed · 55 candidate · 5 manual · 50 watch.
 
 **status** tested = ran here, evidence recorded · wired = called by repo code, not yet run on real data · installed = in a manifest · candidate = fits a planned step · manual = order/download by hand · watch = not on the plan yet.  
 **runs** here = Claude workspace · actions = GitHub runner (open internet) · laptop · browser.  
@@ -11,7 +11,7 @@ Generated from [`catalog/tools.yaml`](../catalog/tools.yaml) by `tools/catalog_b
 
 | Layer | tested | wired | installed | candidate | manual | watch | total |
 |---|---|---|---|---|---|---|---|
-| world | 6 | 3 | 3 | 6 | 3 | 8 | 29 |
+| world | 6 | 3 | 3 | 6 | 4 | 8 | 30 |
 | traffic | 2 | 4 | 3 | 0 | 1 | 2 | 12 |
 | metocean | 0 | 2 | 1 | 5 | 0 | 5 | 13 |
 | solver | 4 | 1 | 0 | 1 | 0 | 4 | 10 |
@@ -42,6 +42,7 @@ Pulled = tested + wired + installed (evidence paths checked by tests/test_repo.p
 | [Norwegian Offshore Directorate FactMaps (WGS84 FeatureServer)](https://factmaps.sodir.no/api/rest/services/Factmaps/FactMapsWGS84/FeatureServer) | world | wired | actions | Installations, fields, pipelines, wells on the Norwegian shelf; synced daily. Credit 'Norwegian Offshore Directorate'. |
 | [Entur national aggregated GTFS](https://developer.entur.org/stops-and-timetable-data) | traffic | wired | actions | Every bus, ferry, train and tram timetable in Norway; clipped per world, replayed as contract agents (engine gtfs). Credit: Source: Entur. |
 | [Kystverket Historic AIS (HAIS)](https://hais.kystverket.no/) | traffic | manual | browser | Order PSV/ferry tracks by area, time, ship type; GeoParquet link. Validates speeds, port times, route shapes. |
+| [Hoydedata DOM1 + DTM1 (building heights as DOM minus DTM)](https://hoydedata.no/) | world | manual | browser | Order DOM1 and DTM1 GeoTIFF for a bbox by hand from hoydedata.no (no Geonorge order API is listed for DOM1; unverified from the workspace, see docs/AUDIT.md Audit 12), put them in git-ignored dom_raw/ and dem_raw/, then offsim.worlds.osm.apply_dom_heights measures p90(DOM - DTM) per footprint with coverage and absences named. Runbook: docs/DOM_ORDER_RUNBOOK.md. Read-only probe: fetch_world --probe-hoydedata. |
 | [MovingPandas](https://github.com/movingpandas/movingpandas) | traffic | tested | here | Trajectory cleaning, stop detection, speed profiles; compares AIS with our contract rows. |
 | [PyVRP](https://github.com/PyVRP/PyVRP) | solver | tested | here | State-of-the-art HGS for CVRP/VRPTW/PDP/multi-depot/multi-trip. Wrapped in offsim/solve/pyvrp_adapter.py. |
 | [opt-model (Pyomo + HiGHS)](https://github.com/Astheno-sphere/computational_Logistics/tree/main/skills/opt-model) | solver | tested | here | Exact MIPs from papers; certifies heuristic plans on small instances (test_opt_model.py). |
@@ -104,6 +105,7 @@ _Geography the scenario runs in (land, depth, lanes, installations)_
 | [GDAL gdaldem / gdal_contour](https://gdal.org/programs/gdaldem.html) | MIT | candidate | here | now | Multidirectional hillshade, colour relief, isobath extraction (depth.py hillshade_texture, isobaths). |
 | [GDAL OSM driver via pyogrio](https://gdal.org/drivers/vector/osm.html) | MIT | installed | here | now | Read .osm/.osm.pbf directly with a bbox spatial filter, so a regional extract is clipped to a plot on read instead of converted whole. Removes the need for osmium-tool in the workspace. Read-only. Evidence: `docs/TESTLOG.md` `requirements-gis.txt` |
 | [Geofabrik Norway OSM extract](https://download.geofabrik.de/europe/norway.html) | ODbL-1.0 | wired | actions | now | Full OSM for quays, ferry routes, roads, buildings, helipads (fetch-world --osm). Evidence: `offsim/worlds/fetch_world.py` `offsim/worlds/osm.py` `.github/workflows/fetch-world.yml` |
+| [Hoydedata DOM1 + DTM1 (building heights as DOM minus DTM)](https://hoydedata.no/) | CC BY 4.0 | manual | browser | now | Order DOM1 and DTM1 GeoTIFF for a bbox by hand from hoydedata.no (no Geonorge order API is listed for DOM1; unverified from the workspace, see docs/AUDIT.md Audit 12), put them in git-ignored dom_raw/ and dem_raw/, then offsim.worlds.osm.apply_dom_heights measures p90(DOM - DTM) per footprint with coverage and absences named. Runbook: docs/DOM_ORDER_RUNBOOK.md. Read-only probe: fetch_world --probe-hoydedata. Evidence: `offsim/worlds/fetch_world.py` `offsim/worlds/osm.py` `tests/test_dom_heights.py` `docs/DOM_ORDER_RUNBOOK.md` |
 | [Kartverket DTM 10 m terrain model](https://nedlasting.geonorge.no/api/capabilities/) | CC-BY-4.0 | candidate | actions | now | 10 m land DEM via Geonorge download API (EUREF89/UTM, NN2000): fjord and port tiers (offsim/worlds/depth.py). |
 | [Kartverket place names API (stedsnavn)](https://ws.geonorge.no/stedsnavn/v1/) | CC-BY-4.0 | wired | actions | now | Any Norwegian place name -> centre + bbox for a world (fetch-world --place); unverified live. Evidence: `offsim/worlds/place.py` `tests/test_place.py` `.github/workflows/fetch-world.yml` |
 | [Kartverket seabed terrain models 5/25/50 m (WCS)](https://wms.geonorge.no/skwms1/wms.dtm2?request=getcapabilities&service=wcs) | open per Geonorge record (check) | candidate | actions | now | Coastal/offshore bathymetry grid (chart datum); generalised inside 12 nm; illustrative, not for navigation. |

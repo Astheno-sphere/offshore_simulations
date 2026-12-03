@@ -217,6 +217,16 @@ tools:
   runs: browser
   priority: now
   role: Order PSV/ferry tracks by area, time, ship type; GeoParquet link. Validates speeds, port times, route shapes.
+- id: hoydedata-dom1
+  name: Hoydedata DOM1 + DTM1 (building heights as DOM minus DTM)
+  url: https://hoydedata.no/
+  layer: world
+  licence: CC BY 4.0
+  status: manual
+  runs: browser
+  priority: now
+  role: 'Order DOM1 and DTM1 GeoTIFF for a bbox by hand from hoydedata.no (no Geonorge order API is listed for DOM1; unverified from the workspace, see docs/AUDIT.md Audit 12), put them in git-ignored dom_raw/ and dem_raw/, then offsim.worlds.osm.apply_dom_heights measures p90(DOM - DTM) per footprint with coverage and absences named. Runbook: docs/DOM_ORDER_RUNBOOK.md. Read-only probe: fetch_world --probe-hoydedata.'
+  evidence: offsim/worlds/fetch_world.py offsim/worlds/osm.py tests/test_dom_heights.py docs/DOM_ORDER_RUNBOOK.md
 - id: pyais
   name: pyais
   url: https://github.com/M0r13n/pyais
