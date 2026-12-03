@@ -485,7 +485,7 @@ def probe_hoydedata(base=HOYDEDATA_REST, services=HOYDEDATA_PROBE_SERVICES, time
 OSLOFJORD_BBOX = (10.20, 58.95, 11.05, 59.95)
 
 
-def probe_export(base, service, bbox_wgs84, px=400, timeout=120):
+def probe_export(base, service, bbox_wgs84, px=400, timeout=120, keep=False):
     """One coarse exportImage over a WGS84 bbox (reprojected to the service's UTM zone from its name), GeoTIFF F32, `px` cells wide, read
     with rasterio from memory: HTTP status, TIFF magic, shape, cell size, nodata share, share of cells below 0 (sea), min/max.
     The grid is coarse on purpose (a probe, not a source); nothing is written to disk."""
@@ -500,7 +500,8 @@ def probe_export(base, service, bbox_wgs84, px=400, timeout=120):
         (x0, y0), (x1, y1) = tr(bbox_wgs84[0], bbox_wgs84[1]), tr(bbox_wgs84[2], bbox_wgs84[3])
         w, h = px, max(1, round(px * (y1 - y0) / (x1 - x0)))
         q = urllib.parse.urlencode({"f": "image", "format": "tiff", "pixelType": "F32", "bbox": f"{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}",
-                                    "bboxSR": epsg, "imageSR": epsg, "size": f"{w},{h}", "interpolation": "RSP_NearestNeighbor"})
+                                    "bboxSR": epsg, "imageSR": epsg, "size": f"{w},{h}", "interpolation": "RSP_NearestNeighbor",
+                                    "noData": "-9999", "noDataInterpretation": "esriNoDataMatchAny"})
         u = f"{base}/{service}/ImageServer/exportImage?{q}"
         rec["url"] = u
         req = urllib.request.Request(u, headers=UA)
@@ -512,6 +513,8 @@ def probe_export(base, service, bbox_wgs84, px=400, timeout=120):
             nd = ds.nodata
             bad = ~np.isfinite(a) | ((a == nd) if nd is not None else False)
             v = a[~bad]
+            if keep:
+                rec["blob"] = blob
             rec |= {"shape": list(a.shape), "cell_m": [float(ds.res[0]), float(ds.res[1])], "nodata_value": nd,
                     "nodata_share": float(bad.mean()), "sea_share_lt0": float((v < 0).mean()) if v.size else None,
                     "min": float(v.min()) if v.size else None, "max": float(v.max()) if v.size else None}

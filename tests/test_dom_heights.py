@@ -116,3 +116,27 @@ def test_probe_export_summarises_sea_and_nodata_in_memory(monkeypatch):
     r = fw.probe_export("http://h", "NHM_DTM_TOPOBATHY_25832", fw.OSLOFJORD_BBOX, 40)
     assert r["magic"].startswith("4949") and r["nodata_share"] == pytest.approx(0.1)
     assert r["sea_share_lt0"] == pytest.approx(0.25) and r["min"] == -30.0      # share of VALID cells, nodata excluded
+
+
+def test_overpass_parse_and_tile_probe_import():
+    import json
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import probe_dom_tile as pt
+    assert pt.MOLDE[2] == 400.0 and set(pt.NCS_BOXES) >= {"north_sea_troll_oseberg", "haltenbanken_njord", "snohvit_barents"}
+    els = {"elements": [{"id": 1, "tags": {"height": "12"}, "geometry": [{"lon": 7.1, "lat": 62.7}, {"lon": 7.1, "lat": 62.701},
+                        {"lon": 7.101, "lat": 62.701}, {"lon": 7.1, "lat": 62.7}]}, {"id": 2, "geometry": [{"lon": 0, "lat": 0}]}]}
+    import io
+
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *e): return False
+    import urllib.request as ur
+    orig = ur.urlopen
+    ur.urlopen = lambda req, timeout=0: R(json.dumps(els).encode())
+    try:
+        g = pt.overpass_buildings((7.0, 62.6, 7.2, 62.8))
+    finally:
+        ur.urlopen = orig
+    assert len(g) == 1 and g.height.iloc[0] == "12"                     # the 1-point way is dropped, not guessed
