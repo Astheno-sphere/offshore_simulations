@@ -513,13 +513,13 @@ def draw_lines(cv, lines, geom, colors=None, scale=1.0):
 def chip(cv, x, top, label, color, anchor="l", size=16):
     """A pill with a flat ground fill behind its text, so the text always has one background colour."""
     wd = cv.measure(label, ("Inter", "Bold"), size, 1.2)
-    pad = 11
+    pad, vpad = 14, 12          # the gate measures contrast on a ring of 0.5 x size around the text; the fill must cover that ring
     x0 = x if anchor == "l" else x - wd - 2 * pad
-    rect = skia.Rect.MakeXYWH(float(x0), float(top), float(wd + 2 * pad), float(size + 2 * 8))
+    rect = skia.Rect.MakeXYWH(float(x0), float(top), float(wd + 2 * pad), float(size + 2 * vpad))
     cv.cv.drawRoundRect(rect, 6.0, 6.0, _paint(P["ground"], 0.94))
     cv.cv.drawRoundRect(rect, 6.0, 6.0, _paint(color, 0.55, True, 0.8))
-    _text(cv, x0 + pad, top + 8, label, size, "Bold", color, tracking=1.2)
-    return x0, top, x0 + wd + 2 * pad, top + size + 16
+    _text(cv, x0 + pad, top + vpad, label, size, "Bold", color, tracking=1.2)
+    return x0, top, x0 + wd + 2 * pad, top + size + 2 * vpad
 
 
 def draw_panel(cv, snap, case, geom, world, vmax, oy, dim, chips):

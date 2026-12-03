@@ -392,15 +392,16 @@ def geonorge_order_files(uuid, line, wait_s=1800, poll_s=15, email=""):
         receipt = _geonorge_json(f"/order/{ref}")
 
 
-def kartverket_dtm(bbox, out, cfg=None, wait_s=1800, poll_s=15):
+def kartverket_dtm(bbox, out, cfg=None, wait_s=1800, poll_s=15, prefix="kartverket_dtm", subdir="dem_raw", label="Kartverket DTM"):
     """Kartverket DTM (land) clipped to the bbox via the Geonorge download API (order -> poll -> download -> unzip)
-    -> out/dem_raw/kartverket_dtm*.tif. Needs depth.kartverket_dtm.metadata_uuid in the world YAML."""
+    -> out/dem_raw/kartverket_dtm*.tif. Needs depth.kartverket_dtm.metadata_uuid in the world YAML. `prefix`, `subdir` and `label`
+    let `kartverket_dom` reuse the same order flow for the surface model, which must NOT land in dem_raw (it is not terrain)."""
     from pyproj import Transformer
 
     cfg = cfg or {}
     uuid = cfg.get("metadata_uuid")
     if not uuid:
-        raise NotImplementedError("endpoint unverified: depth.kartverket_dtm.metadata_uuid not set in the world YAML")
+        raise NotImplementedError(f"endpoint unverified: depth.{prefix}.metadata_uuid not set in the world YAML")
     try:
         cap = _geonorge_json(f"/capabilities/{uuid}")
     except urllib.error.HTTPError as ex:
@@ -421,7 +422,7 @@ def kartverket_dtm(bbox, out, cfg=None, wait_s=1800, poll_s=15):
     line = {"coordinates": " ".join(f"{x:.0f} {y:.0f}" for x, y in ring), "coordinatesystem": code,
             "projections": [{"code": code}], "formats": [{"name": fmt}], "usagePurpose": ["Visualisering"]}
     receipt = geonorge_order_files(uuid, line, wait_s=wait_s, poll_s=poll_s)
-    dst = out / "dem_raw"
+    dst = out / subdir
     dst.mkdir(parents=True, exist_ok=True)
     tifs = []
     for f in receipt["files"]:
@@ -430,18 +431,26 @@ def kartverket_dtm(bbox, out, cfg=None, wait_s=1800, poll_s=15):
             with zipfile.ZipFile(io.BytesIO(blob)) as z:
                 for nme in z.namelist():
                     if nme.lower().endswith((".tif", ".tiff")):
-                        target = dst / f"kartverket_dtm_{len(tifs)}.tif"
+                        target = dst / f"{prefix}_{len(tifs)}.tif"
                         target.write_bytes(z.read(nme))
                         tifs.append(target.name)
         elif _is_tiff(blob):
-            target = dst / f"kartverket_dtm_{len(tifs)}.tif"
+            target = dst / f"{prefix}_{len(tifs)}.tif"
             target.write_bytes(blob)
             tifs.append(target.name)
     if not tifs:
         raise RuntimeError(f"Geonorge order {receipt.get('referenceNumber')} delivered no GeoTIFF")
-    return {"files": tifs, "name": cfg.get("name", "Kartverket DTM"), "priority": 1, "datum": "NN2000",
+    return {"files": tifs, "name": cfg.get("name", label), "priority": 1, "datum": "NN2000",
             "licence": cfg.get("licence", "CC BY 4.0"), "credit": "© Kartverket (CC BY 4.0)", "metadata_uuid": uuid,
             "order": receipt.get("referenceNumber"), "endpoint": GEONORGE_DL}
+
+
+def kartverket_dom(bbox, out, cfg=None, wait_s=1800, poll_s=15):
+    """Kartverket DOM (digital surface model, trees and roofs included) -> out/dom_raw/kartverket_dom*.tif, for building heights as
+    DOM minus DTM (`offsim.worlds.osm.apply_dom_heights`). Needs depth.kartverket_dom.metadata_uuid. UNVERIFIED: the national DOM1 dataset
+    (landing uuid 35e66707-942c-4aa2-9945-d769c2aeba35) lists only hoydedata.no as its download page and no Geonorge order API, so the
+    uuid of an orderable DOM dataset must be confirmed before a dispatch (see docs/TESTLOG.md)."""
+    return kartverket_dtm(bbox, out, cfg, wait_s, poll_s, prefix="kartverket_dom", subdir="dom_raw", label="Kartverket DOM")
 
 
 def kartverket_seabed(bbox, out, cfg=None):
@@ -467,11 +476,18 @@ def fetch_depth(world, out):
             srcs.append({"name": r["name"] + (f" [{i}]" if "files" in r and len(r["files"]) > 1 else ""),
                          "path": f, "priority": r["priority"], "datum": r["datum"], "licence": r["licence"],
                          "credit": r["credit"]})
+    height_prov = []
+    dom_cfg = dcfg.get("kartverket_dom")
+    if dom_cfg and not (isinstance(dom_cfg, dict) and dom_cfg.get("enabled") is False):
+        r = kartverket_dom(cfg["bbox"], out, dom_cfg if isinstance(dom_cfg, dict) else {})
+        height_prov.append({k: v for k, v in r.items() if k != "bytes"} | {"source_key": "kartverket_dom"})
     (out / "dem_raw").mkdir(parents=True, exist_ok=True)
     (out / "dem_raw" / "sources.json").write_text(json.dumps({"crs": dcfg.get("crs", "EPSG:25832"), "sources": srcs}, indent=1))
     mp = out / "manifest.json"
     man = json.loads(mp.read_text()) if mp.exists() else {"world": world, "bbox": cfg["bbox"], "sources": []}
     man["depth_sources"] = prov
+    if height_prov:
+        man["height_sources"] = height_prov
     mp.write_text(json.dumps(man, indent=1))
     print(json.dumps(prov, indent=1))
     return srcs

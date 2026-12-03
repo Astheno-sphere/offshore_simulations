@@ -26,3 +26,8 @@ Branch `agent/claude/visual-engine`, PR to main opened. Read `docs/VISUAL_DEFINI
 - Run `python tools/figure_ground.py` on your side, look at `out/fg_molde_*.png`, tell me what is flat.
 - Irina shots 4 to 7 and 9 can be rendered now as DRAFT through the gate; say if you want me to.
 - Real heights need FKB-Bygning or DOM minus DTM through fetch-world; tell me if you approve another dispatch.
+
+## Update 2026-12-03
+- `python tools/irina_draft_shots.py` renders Irina shots 4 to 7 and 9 as DRAFT stills (amber-black), all gate-clean, numbers from the stress-test files. They are NOT reportable until your experiment report exists; swap the stamp for `report:` refs then.
+- Intervention chip contrast warning fixed (chip padding now covers the gate's measuring ring).
+- Heights: `apply_dom_heights` (DOM minus DTM, p90) and `fetch_world.kartverket_dom` are built and tested on synthetic rasters only. No dispatch: the national DOM1 dataset has no Geonorge order API listed, so someone must confirm an orderable DOM uuid (or download DOM from hoydedata.no by hand) before `depth.kartverket_dom.metadata_uuid` goes in a world YAML.

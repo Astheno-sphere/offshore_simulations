@@ -1,0 +1,73 @@
+"""Measured building heights from DOM minus DTM (offsim.worlds.osm.apply_dom_heights) on synthetic rasters, and the DOM order flow."""
+import numpy as np
+import pytest
+
+rasterio = pytest.importorskip("rasterio")
+gpd = pytest.importorskip("geopandas")
+from rasterio.transform import from_origin  # noqa: E402
+from shapely.geometry import box  # noqa: E402
+
+from offsim.worlds import fetch_world as fw  # noqa: E402
+from offsim.worlds.osm import add_height_m, apply_dom_heights  # noqa: E402
+
+
+def _tif(path, arr, tr, crs="EPSG:25832"):
+    with rasterio.open(path, "w", driver="GTiff", height=arr.shape[0], width=arr.shape[1], count=1, dtype="float32", crs=crs,
+                       transform=tr, nodata=-9999.0) as d:
+        d.write(arr.astype("float32"), 1)
+
+
+def _footprint(tr, c0, r0, c1, r1):
+    """A footprint in EPSG:4326 covering raster cells [c0:c1] x [r0:r1] of a 1 m grid."""
+    from pyproj import Transformer
+    x0, y0 = tr * (c0, r0)
+    x1, y1 = tr * (c1, r1)
+    t = Transformer.from_crs(25832, 4326, always_xy=True).transform
+    (a, b), (c, d) = t(x0, y1), t(x1, y0)
+    return box(a, b, c, d)
+
+
+def test_height_is_the_p90_of_dom_minus_dtm_and_a_tag_wins(tmp_path):
+    tr = from_origin(500000, 6900100, 1.0, 1.0)
+    dtm = np.full((100, 100), 20.0)
+    dtm[:, 50:] = 30.0                                              # a sloping site: DTM differs under building B
+    dom = dtm.copy()
+    dom[10:30, 10:30] += 12.0                                       # building A: 12 m above ground
+    dom[10:30, 60:80] += 7.0                                        # building B: 7 m above a higher DTM, so DOM alone would say 37 m
+    dom[60:70, 10:20] += 0.5                                        # C: a hedge, below the 2 m floor
+    dom[60:70, 60:70] += 9.0                                        # D: carries an OSM height tag
+    _tif(tmp_path / "dom.tif", dom, tr)
+    _tif(tmp_path / "dtm.tif", dtm, tr)
+    g = gpd.GeoDataFrame({"height": [None, None, None, "15"],
+                          "geometry": [_footprint(tr, 11, 11, 29, 29), _footprint(tr, 61, 11, 79, 29),
+                                       _footprint(tr, 11, 61, 19, 69), _footprint(tr, 61, 61, 69, 69)]}, crs=4326)
+    out = apply_dom_heights(add_height_m(g), tmp_path / "dom.tif", tmp_path / "dtm.tif")
+    assert out.height_m.iloc[0] == pytest.approx(12.0, abs=0.01) and out.height_src.iloc[0] == "dom_minus_dtm_p90"
+    assert out.height_m.iloc[1] == pytest.approx(7.0, abs=0.01)     # DOM minus DTM, not DOM
+    assert out.height_src.iloc[2] == "none" and np.isnan(out.height_m.iloc[2])      # below the floor: untouched, not invented
+    assert out.height_m.iloc[3] == 15.0 and out.height_src.iloc[3] == "height_tag"  # a tag wins over a measurement
+    assert not out.height_assumption.iloc[0] and not out.height_assumption.iloc[1]  # measured, so not an assumption
+
+
+def test_dom_order_goes_to_dom_raw_and_needs_a_uuid(tmp_path, monkeypatch):
+    with pytest.raises(NotImplementedError, match="endpoint unverified: depth.kartverket_dom"):
+        fw.kartverket_dom((1, 2, 3, 4), tmp_path, {})
+    import io
+    import zipfile
+    z = io.BytesIO()
+    with zipfile.ZipFile(z, "w") as zf:
+        zf.writestr("t.tif", b"II*\x00" + b"\x00" * 8)
+    seq = iter([{"referenceNumber": "r", "files": [{"status": "ReadyForDownload", "downloadUrl": "http://x"}]}] * 3)
+
+    def fake_json(path, payload=None, method=None, timeout=120):
+        if path.startswith("/capabilities"):
+            return {"supportsPolygonSelection": True}
+        if path.startswith("/codelists/format"):
+            return [{"name": "GeoTIFF"}]
+        return next(seq)
+
+    monkeypatch.setattr(fw, "_geonorge_json", fake_json)
+    monkeypatch.setattr(fw, "get", lambda url, data=None, timeout=300: z.getvalue())
+    r = fw.kartverket_dom((10.2, 58.95, 11.05, 59.95), tmp_path, {"metadata_uuid": "u"}, wait_s=60, poll_s=0)
+    assert r["files"] == ["kartverket_dom_0.tif"] and (tmp_path / "dom_raw/kartverket_dom_0.tif").exists()
+    assert not (tmp_path / "dem_raw").exists()                       # a surface model never becomes terrain
