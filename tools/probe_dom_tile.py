@@ -5,6 +5,7 @@ Run in the fetch-world workflow (probe_hoydedata). Prints JSON; acceptance is a 
 import json
 import sys
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -28,9 +29,10 @@ def overpass_buildings(bbox_wgs84, retries=3):
     w, s, e, n = bbox_wgs84
     q = f'[out:json][timeout:60];way["building"]({s},{w},{n},{e});out geom tags;'
     last = None
-    for _ in range(retries):
+    for ep in (fw.OVERPASS, "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter") * retries:
+        time.sleep(3)
         try:
-            req = urllib.request.Request(fw.OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), headers=fw.UA)
+            req = urllib.request.Request(ep, data=urllib.parse.urlencode({"data": q}).encode(), headers=fw.UA)
             with urllib.request.urlopen(req, timeout=120) as r:
                 els = json.loads(r.read())["elements"]
             break
@@ -64,7 +66,11 @@ def tile(base=fw.HOYDEDATA_REST):
         if len(paths) < 2:
             out["error"] = "tile export failed"
             return out
-        b = overpass_buildings((w, s, e, n))
+        try:
+            b = overpass_buildings((w, s, e, n))
+        except Exception as ex:                                       # noqa: BLE001  keep the raster stats and the NCS part
+            out["overpass_error"] = repr(ex)[:200]
+            return out
         out["n_footprints"] = int(len(b))
         h = apply_dom_heights(add_height_m(b), paths["NHM_DOM_25832"], paths["NHM_DTM_25832"])
         out["status"] = {k: int(v) for k, v in h.dom_status.value_counts().items()}
@@ -99,6 +105,10 @@ def ncs():
 
 
 if __name__ == "__main__":
-    out = {"molde_tile": tile(), "ncs_topobathy": ncs()}
+    out = {"ncs_topobathy": ncs()}
+    try:
+        out["molde_tile"] = tile()
+    except Exception as ex:                                           # noqa: BLE001
+        out["molde_tile"] = {"error": repr(ex)[:300]}
     Path(sys.argv[1] if len(sys.argv) > 1 else "dom_tile_probe.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1, ensure_ascii=False))
