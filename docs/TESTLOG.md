@@ -166,3 +166,8 @@ Other repos reviewed, not installed: ridxm/claude-eyes (Playwright MCP, MIT, ove
   oxblood-gold PASS. paper-oxblood failed text contrast (`muted` 4.00:1 on its ground, floor 4.5): the token was corrected to
   #665850 (5.64:1 / 4.99:1), the threshold untouched. grey-red-chip also fails `muted` at 2.70:1, in addition to dL 0.11.
 - Frame stamped DRAFT, NOT REPORTABLE; counts are taken from the layer drawn, no `report:` ref exists for it.
+
+## 2026-12-03 Irina draft shots and DOM heights
+- `python tools/irina_draft_shots.py`: shots 4 (gap), 5 (grid, mid and full), 6 (three grids), 7 (unit chart, 210 squares: 185 sea, 22 wind, 3 both) and 9 (end card) pass the visual gate in amber-black. Two first attempts failed on composition (empty half, accent flood at 8.1 %), fixed by redrawing, not by moving a floor. Frames are DRAFT, NOT REPORTABLE: the stress-test files are unvalidated.
+- Intervention storyboard: the 2.57:1 chip contrast warning was the gate's measuring ring (0.5 x size) reaching outside the chip fill; chip padding now covers the ring, warning gone, dry run clean.
+- `offsim.worlds.osm.apply_dom_heights` (DOM minus DTM, p90 per footprint, tag wins, 2 m floor) passes on synthetic rasters. `fetch_world.kartverket_dom` orders into `dom_raw/` (never `dem_raw/`). NOT run against Kartverket: the DOM1 landing uuid 35e66707-942c-4aa2-9945-d769c2aeba35 lists hoydedata.no as its download page and no Geonorge order API, so an orderable DOM uuid is unconfirmed and no fetch-world dispatch was made.

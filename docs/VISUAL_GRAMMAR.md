@@ -163,3 +163,5 @@ Shot metadata for `form: evidence`: `reference {kind, source}`, `finding`, `limi
 `kicker`, `template`, optional `counters[]`, `restyle[]`, `explode[{label}]`, `palette {ground, accent, comparison}`, `camera` empty.
 Not learned yet (needs the video files): easing, shot lengths, cut types, camera speed, sound sync.
 
+
+11. Provenance figure-ground: one real plot, drawn so colour says where the number came from (sourced, assumed, none). The headline states the true gap, the method block names the assumptions, and the frame is stamped DRAFT until its numbers are `report:` refs. Built by `tools/figure_ground.py`; rules in `docs/VISUAL_DEFINITIONS.md` section 18.

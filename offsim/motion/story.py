@@ -206,7 +206,7 @@ def check(sb, report, visual=True, warnings=None):
             probs += [f"shot {i} (intervention): {p}" for p in intervention.problems(shot, intervention.weather_view(report, scenario_of(sb)), sb)]
         elif st == "evidence":
             from offsim.motion import evidence
-            probs += [f"shot {i} (evidence): {p}" for p in evidence.problems(shot, report, resolve)]
+            probs += [f"shot {i} (evidence): {p}" for p in evidence.problems(shot, report, resolve, ROOT)]
         if visual and st in VISUAL_FRAME_SHOTS and len(probs) == n_before:
             tr, ag = load_traj(sb) if (st == "findings" and shot.get("kind") == "state_gantt") else (None, None)
             wx = load_weather(shot) if st == "findings" and shot.get("weather_csv") else None
@@ -434,7 +434,7 @@ def build(storyboard, dry_run=False):
             if shot_type(shot) == "evidence":           # one frame of the final state: the dry-run proof that refs resolve and the frame builds
                 from offsim.motion import evidence
                 last = None
-                for last in evidence.frames(shot, report, resolve, ROOT, tuple(size(fmt)), 30, sb.get("palette"), draft=None, tick_s=0.1):
+                for last in evidence.frames(shot, report, resolve, ROOT, tuple(size(fmt)), 30, sb.get("palette"), draft="DRAFT", tick_s=0.1):
                     pass
                 (work / f"{i:02d}_evidence").mkdir(parents=True, exist_ok=True)
                 last.save(work / f"{i:02d}_evidence" / "frame.png")

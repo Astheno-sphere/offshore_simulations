@@ -98,6 +98,45 @@ def add_height_m(gdf, level_height_m: float = LEVEL_HEIGHT_M):
     return out
 
 
+def apply_dom_heights(gdf, dom_path, dtm_path, pct: float = 90.0, min_height_m: float = 2.0):
+    """Measured building heights: the `pct` percentile of (DOM - DTM) inside each footprint (EPSG:4326 gdf, rasters in a metric CRS).
+    A footprint gets height_src "dom_minus_dtm_p90", height_assumption False, only when it has no `height` tag (a tag wins) and the
+    measurement is finite and at least `min_height_m` (below that it is ground or noise, left as it was). DTM is resampled onto the
+    DOM grid. Returns a copy; footprints with no raster overlap are unchanged."""
+    import rasterio
+    from rasterio.enums import Resampling
+    from rasterio.mask import mask as rmask
+    from rasterio.vrt import WarpedVRT
+
+    out = gdf.copy()
+    if "height_src" not in out.columns:
+        out = add_height_m(out)
+    with rasterio.open(dom_path) as dom, rasterio.open(dtm_path) as dtm, WarpedVRT(
+            rasterio.open(dtm_path), crs=dom.crs, transform=dom.transform, width=dom.width, height=dom.height,
+            resampling=Resampling.bilinear) as dtm_on_dom:
+        geoms = out.to_crs(dom.crs).geometry
+        for idx, g in zip(out.index, geoms):
+            if out.at[idx, "height_src"] == "height_tag" or g is None or g.is_empty:
+                continue
+            try:
+                a, _ = rmask(dom, [g], crop=True, filled=False, nodata=dom.nodata)
+                b, _ = rmask(dtm_on_dom, [g], crop=True, filled=False, nodata=dtm_on_dom.nodata)
+            except ValueError:                                     # footprint outside the rasters
+                continue
+            if a.shape != b.shape:
+                continue
+            d = np.ma.filled((a[0] - b[0]).astype(float), np.nan)
+            d = d[np.isfinite(d)]
+            if d.size == 0:
+                continue
+            h = float(np.percentile(d, pct))
+            if h >= min_height_m:
+                out.at[idx, "height_m"] = h
+                out.at[idx, "height_src"] = f"dom_minus_dtm_p{pct:g}"
+                out.at[idx, "height_assumption"] = False
+    return out
+
+
 def clip_to_bbox(gdf, bbox):
     """Keep features intersecting bbox (west, south, east, north); geometries are not cut (pyrosm already clips)."""
     from shapely.geometry import box

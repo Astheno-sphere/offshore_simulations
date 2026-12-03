@@ -76,6 +76,11 @@ def render_evidence(shot: dict, values: dict | None = None, panels: dict | None 
     mx, my = round(0.06 * w), round(0.05 * h)
     cv = Canvas(w, h, pal["ground"], ss=2)
     panels = panels or {}
+    missing = [k for k in ("reference", "result") if panels.get(k) is None]
+    if missing and not draft:
+        # The pixel gate cannot see an empty frame (hatching satisfies the edge floor), so the renderer must: a placeholder is
+        # honest only while the frame says it is a draft. A frame that would be published cannot have a panel with no data in it.
+        raise ValueError(f"evidence frame refused: no image for panel(s) {missing}; only a frame stamped as a draft may show a placeholder")
     ref = shot["reference"]
     # panels: reference 0.07-0.30, result 0.33-0.62 of height, labels above each
     ref_box = (mx, 0.085 * h, w - mx, 0.225 * h)
@@ -186,9 +191,16 @@ def _num(v):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def problems(shot, report, resolve):
-    """Static checks used by story.check: counter and method refs resolve to numbers/values in the validated report."""
+def problems(shot, report, resolve, root=None):
+    """Static checks used by story.check: counter and method refs resolve to numbers/values in the validated report, and (when the
+    report is reportable) both panels have an image on disk, so the storyboard fails here and not halfway through a render."""
     probs = list(evidence_plan({"shots": [{**shot, "form": "evidence"}]}))
+    if report.get("reportable") is not False and root is not None:
+        for key in ("reference", "result"):
+            img = (shot.get(key) or {}).get("image")
+            if not img or not _exists(img, root):
+                probs.append(f"{key} panel has no image on disk ({img!r}); a reportable frame cannot show a placeholder "
+                             f"(set the report's reportable to false for a draft)")
     for c in shot.get("counters", []):
         try:
             if _num(resolve(c["ref"], report)) is None:
@@ -202,6 +214,12 @@ def problems(shot, report, resolve):
             except (KeyError, ValueError, TypeError):
                 probs.append(f"method ref {m['ref']!r} does not resolve in the report")
     return probs
+
+
+def _exists(path_str, root):
+    from pathlib import Path
+    p = Path(path_str)
+    return (p if p.is_absolute() else root / p).exists()
 
 
 def _image(path_str, root):
