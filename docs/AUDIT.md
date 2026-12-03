@@ -346,3 +346,20 @@ Measured from a GitHub runner (the artifact blob host is refused in the Claude w
 - Coarse exportImage over the Oslofjord bbox (10.20, 58.95, 11.05, 59.95), 400 x 990 cells of 113.7 m, nearest neighbour, TIFF magic `49492a00` for all three: cells below 0 are 35.9 % for TOPOBATHY (min -500 m), 0.25 % for DTM (min -17 m), 13.6 % for DOM (min -50 m).
 Reading: TOPOBATHY does deliver seabed over the fjord at this coarse scale, which is what the failed EMODnet + Kartverket merge did not. Its datum and its source mix are NOT yet known, so it is not accepted. The DOM's 13.6 % negative cells say the DOM mosaic is not a pure roof/canopy surface over water; heights must not be derived from DOM over sea.
 Limit of this probe: `nodata_value` came back null and the nodata share is 0.0 in all three, which means the server fills gaps with a value rather than flagging them. Coverage therefore cannot be judged from these exports. Next probe: pass an explicit `noData` and `noDataInterpretation` on exportImage, and compare against `Prosjekt_DOM` footprints. No raster beyond these coarse grids was fetched; nothing is accepted.
+
+### Audit 12 addendum 2: real Molde tile and NCS boxes (runs 47113998055 and 47114631307, 2026-12-03)
+Molde, 800 x 800 m tile, 1 m NHM_DOM_25832 and NHM_DTM_25832 (explicit `noData=-9999`; both tiles 0 % nodata), 601 OSM footprints from Overpass, `apply_dom_heights` p90:
+- 575 measured, 14 absent (no overlap, tile edge), 9 below the 2 m floor, 2 absent (coverage), 1 tag wins. Measured heights: p10 2.8 m, median 8.1 m, p90 13.5 m, max 25.0 m. A town median near 8 m passes the 5 to 15 m sanity band.
+- The first tile run showed 267 "absent_no_coverage": that was a bug (coverage counted the footprint's bounding box, not its cells). Fixed and tested (`test_coverage_counts_cells_inside_the_footprint_not_its_bounding_box`); the second run is the one to cite.
+- One footprint carries an OSM `height` of 50 m; DOM p90 gives 36.8 m. A p90 of a max-bin surface under-reads a tall narrow building; n = 1, so no bias is claimed, but a tower is a known weak case. Do not label p90 as the building height; label it "DOM1-DTM1 p90".
+- Tile exports at 1 m came back 3.2 MB each, so a city is a tiled job (4096 x 4096 cap per request), not one call.
+
+Norwegian shelf (TOPOBATHY coarse exports, nodata now flagged as -9999):
+| box | valid cells | range |
+|---|---|---|
+| North Sea, Troll/Oseberg (2.0-4.5 E, 59.8-61.5 N) | 12 % | -470 to -4 m |
+| Haltenbanken/Njord (6.0-8.5 E, 64.0-65.5 N) | 1 % | -536 to -270 m |
+| South of 58.5 N (1.5-3.5 E, 56.0-58.5 N) | 0 % | none |
+| Snohvit, Barents (UTM33, 20.5-22.0 E, 70.8-71.6 N) | 38 % | -322 to 0 m |
+Reading: NHM_DTM_TOPOBATHY is a coastal and territorial-water product, not shelf-wide. It will not give a seabed under offshore fields (Ekofisk side none, Haltenbanken almost none). Offshore bathymetry for the NCS needs a different source (EMODnet or GEBCO class), probed separately. Building heights are irrelevant offshore; platforms and ships come from CAD assets (`offsim/assets/cad`), not DOM.
+Earlier addendum correction: the Oslofjord export showed `nodata_share` 0.0 because that probe sent no `noData`; with `noData` set the server does flag nodata.
