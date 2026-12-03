@@ -73,7 +73,7 @@ jobs:
         run: |
           pip install pyyaml pyproj rasterio numpy geopandas shapely
           python -m offsim.worlds.fetch_world --probe-hoydedata hoydedata_probe.json
-          python tools/probe_dom_tile.py dom_tile_probe.json
+          PYTHONPATH=. python tools/probe_dom_tile.py dom_tile_probe.json
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.probe_hoydedata }}
         with:
