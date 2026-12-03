@@ -94,3 +94,25 @@ def test_nodata_footprint_is_absent_not_extruded_and_mismatched_grids_are_refuse
     _tif(tmp_path / "dtm_2m.tif", dtm[::2, ::2], from_origin(500000, 6900100, 2.0, 2.0))
     with pytest.raises(ValueError, match="different resolution"):
         apply_dom_heights(g, tmp_path / "dom.tif", tmp_path / "dtm_2m.tif")
+
+
+def test_probe_export_summarises_sea_and_nodata_in_memory(monkeypatch):
+    import io
+    from rasterio.io import MemoryFile
+    a = np.full((40, 40), 5.0, "float32")
+    a[:, :10] = -30.0                                               # a quarter of the grid is sea
+    a[:4, :] = -9999.0                                              # a tenth is nodata
+    with MemoryFile() as mf:
+        with mf.open(driver="GTiff", height=40, width=40, count=1, dtype="float32", crs="EPSG:25832",
+                     transform=from_origin(0, 40, 1, 1), nodata=-9999.0) as d:
+            d.write(a, 1)
+        blob = mf.read()
+
+    class R(io.BytesIO):
+        status, headers = 200, {"Content-Type": "image/tiff"}
+        def __enter__(self): return self
+        def __exit__(self, *e): return False
+    monkeypatch.setattr(fw.urllib.request, "urlopen", lambda req, timeout=0: R(blob))
+    r = fw.probe_export("http://h", "NHM_DTM_TOPOBATHY_25832", fw.OSLOFJORD_BBOX, 40)
+    assert r["magic"].startswith("4949") and r["nodata_share"] == pytest.approx(0.1)
+    assert r["sea_share_lt0"] == pytest.approx(0.25) and r["min"] == -30.0      # share of VALID cells, nodata excluded

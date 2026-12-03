@@ -71,7 +71,7 @@ jobs:
       - name: Probe hoydedata (read-only, transcript only)
         if: ${{ inputs.probe_hoydedata }}
         run: |
-          pip install pyyaml
+          pip install pyyaml pyproj rasterio numpy
           python -m offsim.worlds.fetch_world --probe-hoydedata hoydedata_probe.json
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.probe_hoydedata }}

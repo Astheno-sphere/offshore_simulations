@@ -458,10 +458,11 @@ HOYDEDATA_REST = "https://hoydedata.no/arcgis/rest/services"
 HOYDEDATA_PROBE_SERVICES = ("NHM_DOM_25832", "NHM_DTM_25832", "NHM_DTM_TOPOBATHY_25832")
 
 
-def probe_hoydedata(base=HOYDEDATA_REST, services=HOYDEDATA_PROBE_SERVICES, timeout=60):
+def probe_hoydedata(base=HOYDEDATA_REST, services=HOYDEDATA_PROBE_SERVICES, timeout=60, exports=None):
     """Read-only probe for a networked runner: GET the ArcGIS REST service list and each named ImageServer's JSON (extent, cell size,
-    pixel type, nodata). Prints a verbatim transcript and returns it as a dict. Downloads no raster, orders nothing, accepts nothing:
+    pixel type, nodata). Prints a verbatim transcript and returns it as a dict. Also one coarse exportImage per service over the Oslofjord bbox, summarised in memory (nodata and sea shares), never saved. Orders nothing, accepts nothing:
     acceptance of any source is a later commit whose `why:` cites this transcript. UNRUN: the Claude workspace cannot reach hoydedata.no."""
+    exports = [(n, OSLOFJORD_BBOX, 400) for n in services] if exports is None else exports
     out = {"base": base, "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "requests": []}
     urls = [f"{base}?f=json"] + [f"{base}/{n}/ImageServer?f=json" for n in services]
     for u in urls:
@@ -475,7 +476,48 @@ def probe_hoydedata(base=HOYDEDATA_REST, services=HOYDEDATA_PROBE_SERVICES, time
             rec |= {"status": getattr(ex, "code", None), "error": repr(ex)[:300]}
         out["requests"].append(rec)
         print(json.dumps(rec, indent=1, ensure_ascii=False))
+    out["exports"] = [probe_export(base, n, bbox, px) for n, bbox, px in exports]
+    for rec in out["exports"]:
+        print(json.dumps(rec, indent=1, ensure_ascii=False))
     return out
+
+
+OSLOFJORD_BBOX = (10.20, 58.95, 11.05, 59.95)
+
+
+def probe_export(base, service, bbox_wgs84, px=400, timeout=120):
+    """One coarse exportImage over a WGS84 bbox (reprojected to the service's UTM zone from its name), GeoTIFF F32, `px` cells wide, read
+    with rasterio from memory: HTTP status, TIFF magic, shape, cell size, nodata share, share of cells below 0 (sea), min/max.
+    The grid is coarse on purpose (a probe, not a source); nothing is written to disk."""
+    rec = {"service": service, "bbox_wgs84": list(bbox_wgs84), "px": px}
+    try:
+        from pyproj import Transformer
+        import rasterio
+        from rasterio.io import MemoryFile
+        import numpy as np
+        epsg = int(re.search(r"(258\d\d)", service).group(1))
+        tr = Transformer.from_crs(4326, epsg, always_xy=True).transform
+        (x0, y0), (x1, y1) = tr(bbox_wgs84[0], bbox_wgs84[1]), tr(bbox_wgs84[2], bbox_wgs84[3])
+        w, h = px, max(1, round(px * (y1 - y0) / (x1 - x0)))
+        q = urllib.parse.urlencode({"f": "image", "format": "tiff", "pixelType": "F32", "bbox": f"{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}",
+                                    "bboxSR": epsg, "imageSR": epsg, "size": f"{w},{h}", "interpolation": "RSP_NearestNeighbor"})
+        u = f"{base}/{service}/ImageServer/exportImage?{q}"
+        rec["url"] = u
+        req = urllib.request.Request(u, headers=UA)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            blob = r.read(60_000_000)
+            rec |= {"status": r.status, "content_type": r.headers.get("Content-Type"), "bytes": len(blob), "magic": blob[:4].hex()}
+        with MemoryFile(blob) as mf, mf.open() as ds:
+            a = ds.read(1).astype(float)
+            nd = ds.nodata
+            bad = ~np.isfinite(a) | ((a == nd) if nd is not None else False)
+            v = a[~bad]
+            rec |= {"shape": list(a.shape), "cell_m": [float(ds.res[0]), float(ds.res[1])], "nodata_value": nd,
+                    "nodata_share": float(bad.mean()), "sea_share_lt0": float((v < 0).mean()) if v.size else None,
+                    "min": float(v.min()) if v.size else None, "max": float(v.max()) if v.size else None}
+    except Exception as ex:
+        rec["error"] = repr(ex)[:300]
+    return rec
 
 
 def kartverket_seabed(bbox, out, cfg=None):
