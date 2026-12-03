@@ -140,3 +140,24 @@ def test_overpass_parse_and_tile_probe_import():
     finally:
         ur.urlopen = orig
     assert len(g) == 1 and g.height.iloc[0] == "12"                     # the 1-point way is dropped, not guessed
+
+
+def test_coverage_counts_cells_inside_the_footprint_not_its_bounding_box(tmp_path):
+    """A diamond footprint: its bbox corners are outside it. Fully valid rasters must give coverage 1.0; half-nodata must give about 0.5."""
+    from shapely.geometry import Polygon
+    from pyproj import Transformer
+    tr = from_origin(500000, 6900100, 1.0, 1.0)
+    dtm = np.full((100, 100), 20.0)
+    dom = dtm + 10.0
+    t = Transformer.from_crs(25832, 4326, always_xy=True).transform
+    c = (500050, 6900050)
+    diamond = Polygon([t(c[0] - 20, c[1]), t(c[0], c[1] + 20), t(c[0] + 20, c[1]), t(c[0], c[1] - 20)])
+    g = gpd.GeoDataFrame({"height": [None], "geometry": [diamond]}, crs=4326)
+    _tif(tmp_path / "dtm.tif", dtm, tr)
+    _tif(tmp_path / "dom.tif", dom, tr)
+    full = apply_dom_heights(add_height_m(g), tmp_path / "dom.tif", tmp_path / "dtm.tif")
+    assert full.dom_coverage.iloc[0] == pytest.approx(1.0) and full.dom_status.iloc[0] == "measured"
+    dom[:, 50:] = -9999.0
+    _tif(tmp_path / "dom_half.tif", dom, tr)
+    half = apply_dom_heights(add_height_m(g), tmp_path / "dom_half.tif", tmp_path / "dtm.tif")
+    assert half.dom_coverage.iloc[0] == pytest.approx(0.5, abs=0.08)

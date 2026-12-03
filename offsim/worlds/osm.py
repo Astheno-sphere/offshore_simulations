@@ -120,6 +120,7 @@ def apply_dom_heights(gdf, dom_path, dtm_path, pct: float = 90.0, min_height_m: 
     provenance block is `out.attrs["height_manifest"]` (derived: True)."""
     import rasterio
     from rasterio.enums import Resampling
+    from rasterio.features import geometry_mask
     from rasterio.mask import mask as rmask
     from rasterio.vrt import WarpedVRT
 
@@ -151,7 +152,7 @@ def apply_dom_heights(gdf, dom_path, dtm_path, pct: float = 90.0, min_height_m: 
                     out.at[idx, "dom_status"] = "absent_no_overlap"
                     continue
                 try:
-                    a, _ = rmask(dom, [g], crop=True, filled=False, nodata=dom.nodata)
+                    a, a_tr = rmask(dom, [g], crop=True, filled=False, nodata=dom.nodata)
                     b, _ = rmask(dtm_on_dom, [g], crop=True, filled=False, nodata=dtm_on_dom.nodata)
                 except ValueError:                                     # footprint outside the rasters
                     out.at[idx, "dom_status"] = "absent_no_overlap"
@@ -159,10 +160,11 @@ def apply_dom_heights(gdf, dom_path, dtm_path, pct: float = 90.0, min_height_m: 
                 if a.shape != b.shape:
                     out.at[idx, "dom_status"] = "absent_no_overlap"
                     continue
+                inside = ~geometry_mask([g], out_shape=a[0].shape, transform=a_tr, all_touched=False)   # cells of the footprint, not of its bbox
                 d = np.ma.filled((a[0] - b[0]).astype(float), np.nan)
-                n_all = d.size
-                d = d[np.isfinite(d)]
-                cov = float(d.size / n_all) if n_all else 0.0
+                n_in = int(inside.sum())
+                d = d[inside & np.isfinite(d)]
+                cov = float(d.size / n_in) if n_in else 0.0
                 out.at[idx, "dom_coverage"] = cov
                 if cov < min_coverage:
                     out.at[idx, "dom_status"] = "absent_no_coverage"
