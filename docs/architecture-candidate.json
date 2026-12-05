@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {"mode": "auto"},
+  "meta": {
+    "title": "Offshore Simulations — Paper to Film, Gated",
+    "subtitle": "Reproduce OR papers on real Norwegian geography. report.json is the only number source. Tools: docs/TOOLS.md (154)",
+    "output": "offsim-architecture.html",
+    "quality_profile": "standard",
+    "locale": "en"
+  },
+  "components": [
+    {"id": "papers", "type": "external", "label": "L6 Research", "sublabel": "papers in, gaps named"},
+    {"id": "sources", "type": "cloud", "label": "L0 Data Sources", "sublabel": "OSM, NVDB, NORA3, AIS, Sodir"},
+    {"id": "actions", "type": "cloud", "label": "GitHub Actions", "sublabel": "fetch-world, live-check, CI"},
+    {"id": "worlds", "type": "database", "label": "Worlds v2 Data Tree", "sublabel": "GeoParquet, EPSG:25833"},
+    {"id": "solve", "type": "backend", "label": "L1 Solve", "sublabel": "HiGHS, OR-Tools, AMPL/Gurobi"},
+    {"id": "simulate", "type": "backend", "label": "L2 Simulate", "sublabel": "events, operability, weather"},
+    {"id": "ensemble", "type": "backend", "label": "L3 Ensemble", "sublabel": "weather years, common seeds"},
+    {"id": "validate", "type": "security", "label": "L4 Validate Gates 0-4", "sublabel": "report.json only number source"},
+    {"id": "present", "type": "frontend", "label": "L5 Present", "sublabel": "2.5D film, LinkedIn, question"},
+    {"id": "laptop", "type": "external", "label": "Laptop / Codespaces", "sublabel": "AMPL licence, renders"},
+    {"id": "tools", "type": "backend", "label": "Tool Catalog 154", "sublabel": "28 tested, 13 wired, 8 installed"}
+  ],
+  "boundaries": [
+    {"kind": "region", "label": "Online — GitHub (network arm)", "wraps": ["actions", "sources"]},
+    {"kind": "region", "label": "Engine — worlds, solve, simulate, validate", "wraps": ["worlds", "solve", "simulate", "ensemble", "validate", "tools"]}
+  ],
+  "connections": [
+    {"id": "c1", "from": "papers", "to": "worlds", "label": "world spec"},
+    {"id": "c2", "from": "actions", "to": "sources", "label": "scheduled fetch"},
+    {"id": "c3", "from": "sources", "to": "worlds", "label": "canonical data"},
+    {"id": "c4", "from": "worlds", "to": "solve", "label": "instances"},
+    {"id": "c5", "from": "solve", "to": "simulate", "label": "plan"},
+    {"id": "c6", "from": "simulate", "to": "ensemble", "label": "trajectories"},
+    {"id": "c7", "from": "ensemble", "to": "validate", "label": "runs"},
+    {"id": "c8", "from": "validate", "to": "present", "label": "report.json", "variant": "emphasis"},
+    {"id": "c9", "from": "present", "to": "papers", "label": "public question"},
+    {"id": "c10", "from": "laptop", "to": "solve", "label": "AMPL"},
+    {"id": "c11", "from": "tools", "to": "simulate", "label": "catalog"}
+  ],
+  "cards": [
+    {"dot": "cyan", "title": "The loop", "items": ["Paper -> real map -> solve -> simulate -> ensemble", "Gates 0-4 refuse anything unproven", "Film + public question feed the next paper"]},
+    {"dot": "emerald", "title": "Honesty rules", "items": ["report.json is the only number source", "Fitted != held-out proof", "No colour legend: denotation by naming"]}
+  ]
+}
