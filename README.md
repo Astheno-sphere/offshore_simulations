@@ -1,5 +1,10 @@
 # Offshore Simulations
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/arch-dark.svg"><img alt="Offshore Simulations architecture" src="assets/arch-light.svg"></picture>
+
+*Interactive version: [docs/offsim-architecture.html](docs/offsim-architecture.html) · How it works: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) · Tool catalog (154): [docs/TOOLS.md](docs/TOOLS.md)*
+
+
 **Reproduce offshore logistics research on real Norwegian geography, check every number, then show it.**
 
 [![tests](https://github.com/Astheno-sphere/offshore_simulations/actions/workflows/tests.yml/badge.svg)](https://github.com/Astheno-sphere/offshore_simulations/actions/workflows/tests.yml)
@@ -154,3 +159,48 @@ Sister repository: [computational_Logistics](https://github.com/Astheno-sphere/c
 change, ferry scheduling, offshore wind installation, operations and maintenance, vehicle routing problem,
 maritime simulation, discrete-event simulation, AIS, Norway, Norwegian continental shelf, Oslofjord, Stavanger,
 reproducible operations research, logistics visualisation.
+
+## Tools — build with these
+
+The flow, layer by layer. Full catalog with subtools, licences and status:
+[docs/TOOLS.md](docs/TOOLS.md) (154 tools · 28 tested · 13 wired · 8 installed).
+
+**L0 Data** →
+![OSM](https://img.shields.io/badge/OpenStreetMap-coastline-7EBC6F?logo=openstreetmap&logoColor=white)
+![NVDB](https://img.shields.io/badge/NVDB-vegvesen-FF6B00?style=flat)
+![NORA3](https://img.shields.io/badge/NORA3-hindcast-005EB8?style=flat)
+![AIS](https://img.shields.io/badge/AIS-BarentsWatch-0077B6?style=flat)
+![Sodir](https://img.shields.io/badge/Sodir-installations-333333?style=flat)
+![Entur](https://img.shields.io/badge/Entur-transit-EC700C?style=flat)
+
+**L1 Solve** →
+![HiGHS](https://img.shields.io/badge/HiGHS-LP%2FMILP-1565C0?style=flat)
+![OR-Tools](https://img.shields.io/badge/OR--Tools-routing-4285F4?logo=google&logoColor=white)
+![AMPL](https://img.shields.io/badge/AMPL-Gurobi-6B1E2E?style=flat)
+![SciPy](https://img.shields.io/badge/SciPy-optimise-8CAAE6?logo=scipy&logoColor=white)
+
+**L2–L3 Simulate + Ensemble** →
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-arrays-013243?logo=numpy&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-data-150458?logo=pandas&logoColor=white)
+![GeoPandas](https://img.shields.io/badge/GeoPandas-geo-139C5A?style=flat)
+![xarray](https://img.shields.io/badge/xarray-weather-4C9AFF?style=flat)
+
+**L4 Validate** → gates 0–4 · `report.json` only · fitted ≠ held-out
+
+**L5 Present** →
+![Node](https://img.shields.io/badge/Node-22-339933?logo=nodedotjs&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-fetch%2FCI-2088FF?logo=githubactions&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-suite-0A9EDC?logo=pytest&logoColor=white)
+![Archify](https://img.shields.io/badge/Archify-diagrams-C9A227?style=flat)
+
+## How it works / how to use it
+
+Full explanation, step by step: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
+Short version: paper in → real Norwegian map → solve → simulate across
+weather years → gates 0–4 refuse anything unproven → film rendered from
+`report.json` only, ending in a public question.
+
+Discoverability keywords: offshore logistics, operations research, PSV,
+helicopter transport, robust optimisation, simulation, Norwegian geography,
+NORA3, AIS, NVDB, reproducible research, gated rendering.
