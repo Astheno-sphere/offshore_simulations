@@ -67,21 +67,81 @@ UA = {"User-Agent": "offshore-simulations (github.com/Astheno-sphere/offshore_si
 GET_RETRY_S = 10.0                                # one retry on a 502/503 waits this long (tests set it to 0)
 
 
+def _host(url):
+    return urllib.parse.urlsplit(url).hostname or url
+
+
+class CircuitOpen(Exception):
+    """A host's circuit is open: too many consecutive failures, so calls fail fast instead of waiting out timeouts."""
+
+
+class _CircuitBreaker:
+    """Per-host circuit breaker for the fetch entry points (`get` / `download`).
+
+    After FAIL_MAX consecutive failures to one host, the circuit opens for COOLDOWN_S
+    seconds: further calls raise CircuitOpen immediately (loud, named, no request sent)
+    instead of each waiting out a 300 s timeout. A success resets the count; once the
+    cooldown passes, the next call goes through as a trial (half-open) and its outcome
+    closes or re-opens the circuit. State is process-lifetime — fetch_world runs as one
+    CLI process per fetch, so nothing persists across runs. A failure is counted only
+    when the wrapped call ultimately raises (after `get`'s own 502/503 retry).
+    """
+
+    FAIL_MAX = 3
+    COOLDOWN_S = 300
+
+    def __init__(self):
+        self._failures = {}    # host -> consecutive failure count
+        self._opened_at = {}   # host -> monotonic time the circuit opened
+
+    def before(self, host):
+        opened = self._opened_at.get(host)
+        if opened is not None and time.monotonic() - opened < self.COOLDOWN_S:
+            raise CircuitOpen(
+                f"{host}: circuit open after {self._failures.get(host, 0)} consecutive failures; "
+                f"cooling down {self.COOLDOWN_S} s (fail fast, no request sent)")
+
+    def success(self, host):
+        self._failures.pop(host, None)
+        self._opened_at.pop(host, None)
+
+    def failure(self, host):
+        n = self._failures.get(host, 0) + 1
+        self._failures[host] = n
+        if n >= self.FAIL_MAX:
+            self._opened_at[host] = time.monotonic()
+
+    def reset(self):
+        self._failures.clear()
+        self._opened_at.clear()
+
+
+BREAKER = _CircuitBreaker()
+
+
 def get(url, data=None, timeout=300):
+    host = _host(url)
+    BREAKER.before(host)
     req = urllib.request.Request(url, data=data, headers=UA)
-    for attempt in (1, 2):
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:
-            # Overpass answers a good query with 502/503 when its queue is full
-            # and the same query succeeds minutes later (verified 2026-11-13:
-            # the bergen-ncs coast stage failed in 2 s on a 502, then the same
-            # query succeeded; the live probe saw the same pattern). One retry
-            # on a gateway error only; other HTTP errors still raise at once.
-            if e.code not in (502, 503) or attempt == 2:
-                raise
-            time.sleep(GET_RETRY_S)
+    try:
+        for attempt in (1, 2):
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    body = r.read()
+                BREAKER.success(host)
+                return body
+            except urllib.error.HTTPError as e:
+                # Overpass answers a good query with 502/503 when its queue is full
+                # and the same query succeeds minutes later (verified 2026-11-13:
+                # the bergen-ncs coast stage failed in 2 s on a 502, then the same
+                # query succeeded; the live probe saw the same pattern). One retry
+                # on a gateway error only; other HTTP errors still raise at once.
+                if e.code not in (502, 503) or attempt == 2:
+                    raise
+                time.sleep(GET_RETRY_S)
+    except Exception:
+        BREAKER.failure(host)
+        raise
 
 
 def land_from_osm(bbox, out):
@@ -194,15 +254,22 @@ def metocean(bbox, out, start_utc, hours, datasets=METOCEAN_DATASETS):
 
 def download(url, dest, chunk=1 << 20, timeout=600):
     """Stream a (large) file to disk; returns the path."""
+    host = _host(url)
+    BREAKER.before(host)
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r, open(dest, "wb") as fh:
-        while True:
-            b = r.read(chunk)
-            if not b:
-                break
-            fh.write(b)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r, open(dest, "wb") as fh:
+            while True:
+                b = r.read(chunk)
+                if not b:
+                    break
+                fh.write(b)
+    except Exception:
+        BREAKER.failure(host)
+        raise
+    BREAKER.success(host)
     return dest
 
 
