@@ -1,0 +1,93 @@
+# Irina film — re-cut storyboard (Option A: cut inside the beat)
+# 15 shots, 70.0 s, 4:5, silent-first. Every cut falls on an event the
+# SHOTBOOK already names; nothing is cut for rhythm alone.
+# Measured basis: three corpus cases (~/workspace/motion-refs/STUDY-motion-refs.md)
+# hold explanatory beats at 1.7-2.0 s and holds over 6 s only while a mechanism
+# is demonstrated. The re-cut keeps the film's 70 s and moves it from 9 shots
+# (7 s/shot) to 15 shots (4.7 s/shot); every shot is >= rules.CAMERA shot_min_s
+# (2.5 s), so no rule changes. Map sub-shots use cubic_in_out keys so camera
+# rates are ~0 at each internal cut (cut_max_angular_rate / cut_max_zoom_rate).
+# Shot 3b is a follow shot: its camera needs a trajectory from a run that
+# passed gates 0-4, which does not exist yet, so it is typed as section here
+# (Blender render) and the follow is verified when the trajectory exists.
+# Status: DRAFT until the validated report exists (numbers are report: refs).
+id: irinagribkovskaia-2025-tactical-helicopter
+run: out/irinagribkovskaia-2025-tactical-helicopter
+scenario: offsim/papers/irinagribkovskaia-2025-tactical-helicopter/scenario.yaml
+format: vertical
+shots:
+  # Beat 1 — Hook. One move, one line (line lands at 1.2 s). Uncut.
+  - type: section
+    seconds: 5.0
+    kicker: "Gribkovskaia & Slettemark 2025 — Bergen, Table 4"
+    headline: "One helicopter fewer."
+    note: "Blender helideck still; static 0.4 s, dolly push 3.6 s, swell throughout."
+  # Beat 2 — Setup. Cut at the third ring: rings 1-2 draw, then ring 3 + dots + line.
+  - type: map
+    seconds: 3.0
+    camera:
+      pitch: 0
+      keys:
+        - {at: 0.000, fit: [[4.0, 59.5], [6.5, 61.2]], pitch: 0, bearing: 0}
+        - {at: 0.133, fit: [[4.0, 59.5], [6.5, 61.2]], pitch: 0, bearing: 0}
+        - {at: 0.867, fit: [[4.0, 59.5], [6.5, 61.2]], pitch: 13, bearing: 0}
+        - {at: 1.000, fit: [[4.0, 59.5], [6.5, 61.2]], pitch: 13, bearing: 0}
+    note: "Bergen service area; descend begins; rings 1-2 draw outward 0.8 s each. Equal keys are 0.4 s holds, so the camera rate is ~0 at both cuts (rules.py cut_max_angular_rate)."
+  - type: map
+    seconds: 5.0
+    camera:
+      pitch: 13
+      keys:
+        - {at: 0.000, fit: [[4.0, 59.5], [6.5, 61.2]], pitch: 13, bearing: 0}
+        - {at: 0.080, fit: [[4.0, 59.5], [6.5, 61.2]], pitch: 13, bearing: 0}
+        - {at: 0.920, fit: [[4.3, 59.7], [6.2, 61.0]], pitch: 35, bearing: 0}
+        - {at: 1.000, fit: [[4.3, 59.7], [6.2, 61.0]], pitch: 35, bearing: 0}
+    headline: "Paper: 4 helicopters, not 5"
+    note: "Ring 3 draws; 20 installation dots land; line arrives at the end."
+  # Beat 3 — Plan. Cut at the match (massing -> map) and at the settle (lighting -> real time).
+  - type: section
+    seconds: 3.0
+    note: "Flesland massing inset; buildings extrude to height_m."
+  - type: section
+    seconds: 7.0
+    note: "Match cut to the map; plan legs light one by one, 12 flights per second."
+  - type: section
+    seconds: 3.0
+    note: "Settle to real time on the one followed leg (125 kn); week strip fills under it."
+  # Beat 4 — Gap. Cut at the source line: quote first, source second.
+  - type: findings
+    seconds: 3.0
+    headline: "operational needs and weather conditions"
+    note: "Fragment types in over 0.6 s, accent on 'weather'."
+  - type: findings
+    seconds: 3.0
+    note: "Source line: Gribkovskaia and Slettemark 2025, p.35; hold."
+  # Beat 5 — Test. Uncut: the grid build IS the mechanism (14 s justified).
+  - type: findings
+    seconds: 14.0
+    headline: "24 winters, 1,560 days"
+    note: "THE GRID: rows fill 0.5 s each; counter increments; beat hit when row 2011/12 completes."
+  # Beat 6 — Finding. Cut at the third grid: B + orig first, A + outline + headline second.
+  - type: findings
+    seconds: 4.0
+    note: "Grids B and original slide in; numbers count up."
+  - type: findings
+    seconds: 6.0
+    headline: "3.6% to 11% of days"
+    note: "Grid A slides in; 2011/12 row outlined in all three; headline arrives."
+  # Beat 7 — Cause. Cut at the wind segment: sea first, wind + both + line second.
+  - type: findings
+    seconds: 3.0
+    note: "Bar draws left to right 1.0 s; sea segment (185) labelled."
+  - type: findings
+    seconds: 3.0
+    headline: "Mostly sea, not wind"
+    note: "Wind (22) and both (3) labelled; line arrives."
+  # Beat 8 — Direction. Uncut: five lines at 0.9 s each already match the measured rhythm.
+  - type: findings
+    seconds: 5.0
+    note: "Five numbered lines appear one at a time, 0.9 s each, 30-50% overlap; last holds 2 s."
+  # Beat 9 — End card. Uncut: 3 s static hold.
+  - type: findings
+    seconds: 3.0
+    note: "Caveats, paper, DOI, data credits; static hold 3 s."
