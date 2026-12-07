@@ -1,4 +1,4 @@
-generated_utc: '2026-11-30T17:13:38Z'
+generated_utc: '2026-12-07T17:22:27Z'
 gaps:
 - gap_id: no-norway-vrptw-psv
   kind: no-norway
@@ -26,13 +26,13 @@ gaps:
   - service_level
   factors:
     support: 1.0
-    novelty: 0.922
+    novelty: 0.924
     feasibility: 0.667
     audience: 1.0
-    score: 0.615
+    score: 0.6163
   factor_notes:
     support: 8 papers, saturates at 5
-    novelty: 'largest neighbour 95 papers, this cell 8: 95/(8+95)'
+    novelty: 'largest neighbour 97 papers, this cell 8: 97/(8+97)'
     feasibility: solver covers VRPTW; engine replay does not cover VRPTW; data target
       Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
@@ -56,13 +56,13 @@ gaps:
   - cost
   factors:
     support: 0.8
-    novelty: 0.911
+    novelty: 0.913
     feasibility: 0.667
     audience: 1.0
-    score: 0.4861
+    score: 0.4872
   factor_notes:
     support: 4 papers, saturates at 5
-    novelty: 'largest neighbour 41 papers, this cell 4: 41/(4+41)'
+    novelty: 'largest neighbour 42 papers, this cell 4: 42/(4+42)'
     feasibility: solver none covers WIND-OM; engine wombat covers WIND-OM; data target
       Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
@@ -82,13 +82,13 @@ gaps:
   - cost
   factors:
     support: 0.4
-    novelty: 0.979
+    novelty: 0.98
     feasibility: 1.0
     audience: 1.0
-    score: 0.3916
+    score: 0.392
   factor_notes:
     support: 2 papers, saturates at 5
-    novelty: 'largest neighbour 95 papers, this cell 2: 95/(2+95)'
+    novelty: 'largest neighbour 97 papers, this cell 2: 97/(2+97)'
     feasibility: solver covers WFPPP; engine air covers WFPPP; data target Norway
       reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
@@ -111,13 +111,13 @@ gaps:
   - cost
   factors:
     support: 1.0
-    novelty: 0.95
+    novelty: 0.951
     feasibility: 0.333
     audience: 1.0
-    score: 0.3164
+    score: 0.3167
   factor_notes:
     support: 5 papers, saturates at 5
-    novelty: 'largest neighbour 95 papers, this cell 5: 95/(5+95)'
+    novelty: 'largest neighbour 97 papers, this cell 5: 97/(5+97)'
     feasibility: solver none covers CREW-ROUTE; engine openclsim does not cover CREW-ROUTE;
       data target Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
@@ -125,12 +125,13 @@ gaps:
   kind: no-norway
   class: WIND-OM
   mode: wtiv
-  support: 3
+  support: 4
   papers:
+  - 10.1002/9781118991978.hces080
   - 10.36956/sms.v7i2.1877
   - 10.58286/29670
   - nva:019913c8904a-add7edc5-295b-40e6-95de-2b9e983b2bba
-  why: 3 papers on WIND-OM/wtiv; none tags a Norwegian region.
+  why: 4 papers on WIND-OM/wtiv; none tags a Norwegian region.
   engine: wombat
   status: open
   base_paper: 10.36956/sms.v7i2.1877
@@ -140,16 +141,46 @@ gaps:
   - cost
   - fuel_t
   factors:
-    support: 0.6
-    novelty: 0.93
+    support: 0.8
+    novelty: 0.911
     feasibility: 0.667
     audience: 0.6
-    score: 0.2233
+    score: 0.2917
   factor_notes:
-    support: 3 papers, saturates at 5
-    novelty: 'largest neighbour 40 papers, this cell 3: 40/(3+40)'
+    support: 4 papers, saturates at 5
+    novelty: 'largest neighbour 41 papers, this cell 4: 41/(4+41)'
     feasibility: solver none covers WIND-OM; engine wombat covers WIND-OM; data target
       Norway reachable
+    audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
+- gap_id: no-norway-wind-inst-ctv
+  kind: no-norway
+  class: WIND-INST
+  mode: ctv
+  support: 3
+  papers:
+  - 10.4043/31779-ms
+  - 10.58286/29670
+  - nva:019913c8904a-add7edc5-295b-40e6-95de-2b9e983b2bba
+  why: 3 papers on WIND-INST/ctv; none tags a Norwegian region.
+  engine: orbit
+  status: open
+  base_paper: 10.58286/29670
+  kpis:
+  - availability
+  - co2_t
+  - cost
+  - fuel_t
+  factors:
+    support: 0.6
+    novelty: 0.958
+    feasibility: 0.667
+    audience: 0.6
+    score: 0.23
+  factor_notes:
+    support: 3 papers, saturates at 5
+    novelty: 'largest neighbour 68 papers, this cell 3: 68/(3+68)'
+    feasibility: solver none covers WIND-INST; engine orbit covers WIND-INST; data
+      target Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
 - gap_id: no-norway-wind-inst-worker
   kind: no-norway
@@ -170,13 +201,13 @@ gaps:
   - cost
   factors:
     support: 0.6
-    novelty: 0.914
+    novelty: 0.919
     feasibility: 0.667
     audience: 0.6
-    score: 0.2195
+    score: 0.2207
   factor_notes:
     support: 3 papers, saturates at 5
-    novelty: 'largest neighbour 32 papers, this cell 3: 32/(3+32)'
+    novelty: 'largest neighbour 34 papers, this cell 3: 34/(3+34)'
     feasibility: solver none covers WIND-INST; engine orbit covers WIND-INST; data
       target Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
@@ -206,13 +237,13 @@ gaps:
   - weather_wait_s
   factors:
     support: 0.6
-    novelty: 0.932
+    novelty: 0.933
     feasibility: 0.333
     audience: 1.0
-    score: 0.1862
+    score: 0.1864
   factor_notes:
     support: 3 papers, saturates at 5
-    novelty: 'largest neighbour 41 papers, this cell 3: 41/(3+41)'
+    novelty: 'largest neighbour 42 papers, this cell 3: 42/(3+42)'
     feasibility: solver none covers PDP; engine replay does not cover PDP; data target
       Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
@@ -259,45 +290,16 @@ gaps:
   kpis: *id002
   factors:
     support: 0.4
-    novelty: 0.979
+    novelty: 0.98
     feasibility: 0.667
     audience: 0.6
-    score: 0.1567
+    score: 0.1569
   factor_notes:
     support: 2 papers, saturates at 5
-    novelty: 'largest neighbour 95 papers, this cell 2: 95/(2+95)'
+    novelty: 'largest neighbour 97 papers, this cell 2: 97/(2+97)'
     feasibility: solver covers WFPPP; engine air covers WFPPP; data target Brazil
       not reachable (no world definition or pulled data)
     audience: 'editorial weight: Norwegian target no, filmable mode yes -> 0.6'
-- gap_id: no-norway-wind-inst-ctv
-  kind: no-norway
-  class: WIND-INST
-  mode: ctv
-  support: 2
-  papers:
-  - 10.58286/29670
-  - nva:019913c8904a-add7edc5-295b-40e6-95de-2b9e983b2bba
-  why: 2 papers on WIND-INST/ctv; none tags a Norwegian region.
-  engine: orbit
-  status: open
-  base_paper: 10.58286/29670
-  kpis:
-  - availability
-  - co2_t
-  - cost
-  - fuel_t
-  factors:
-    support: 0.4
-    novelty: 0.97
-    feasibility: 0.667
-    audience: 0.6
-    score: 0.1553
-  factor_notes:
-    support: 2 papers, saturates at 5
-    novelty: 'largest neighbour 65 papers, this cell 2: 65/(2+65)'
-    feasibility: solver none covers WIND-INST; engine orbit covers WIND-INST; data
-      target Norway reachable
-    audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
 - gap_id: no-norway-psv-pdp-ctv
   kind: no-norway
   class: PSV-PDP
@@ -322,9 +324,35 @@ gaps:
     score: 0.1534
   factor_notes:
     support: 4 papers, saturates at 5
-    novelty: 'largest neighbour 95 papers, this cell 4: 95/(4+95)'
+    novelty: 'largest neighbour 97 papers, this cell 4: 97/(4+97)'
     feasibility: solver none covers PSV-PDP; engine openclsim does not cover PSV-PDP;
       data target Norway reachable
+    audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
+- gap_id: no-norway-wind-inst-sov
+  kind: no-norway
+  class: WIND-INST
+  mode: sov
+  support: 2
+  papers:
+  - 10.36956/sms.v7i2.1877
+  - 10.4043/31779-ms
+  why: 2 papers on WIND-INST/sov; none tags a Norwegian region.
+  engine: orbit
+  status: open
+  base_paper: 10.36956/sms.v7i2.1877
+  kpis:
+  - availability
+  factors:
+    support: 0.4
+    novelty: 0.944
+    feasibility: 0.667
+    audience: 0.6
+    score: 0.1511
+  factor_notes:
+    support: 2 papers, saturates at 5
+    novelty: 'largest neighbour 34 papers, this cell 2: 34/(2+34)'
+    feasibility: solver none covers WIND-INST; engine orbit covers WIND-INST; data
+      target Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
 - gap_id: no-norway-psv-pdp-heli
   kind: no-norway
@@ -342,16 +370,46 @@ gaps:
   - cost
   factors:
     support: 0.4
-    novelty: 0.979
+    novelty: 0.98
     feasibility: 0.333
     audience: 1.0
-    score: 0.1304
+    score: 0.1305
   factor_notes:
     support: 2 papers, saturates at 5
-    novelty: 'largest neighbour 95 papers, this cell 2: 95/(2+95)'
+    novelty: 'largest neighbour 97 papers, this cell 2: 97/(2+97)'
     feasibility: solver none covers PSV-PDP; engine air does not cover PSV-PDP; data
       target Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
+- gap_id: no-norway-crew-route-wtiv
+  kind: no-norway
+  class: CREW-ROUTE
+  mode: wtiv
+  support: 3
+  papers:
+  - 10.4043/31779-ms
+  - 10.58286/29670
+  - nva:019913c8904a-add7edc5-295b-40e6-95de-2b9e983b2bba
+  why: 3 papers on CREW-ROUTE/wtiv; none tags a Norwegian region.
+  engine: orbit
+  status: open
+  base_paper: 10.58286/29670
+  kpis:
+  - availability
+  - co2_t
+  - cost
+  - fuel_t
+  factors:
+    support: 0.6
+    novelty: 0.958
+    feasibility: 0.333
+    audience: 0.6
+    score: 0.1148
+  factor_notes:
+    support: 3 papers, saturates at 5
+    novelty: 'largest neighbour 68 papers, this cell 3: 68/(3+68)'
+    feasibility: solver none covers CREW-ROUTE; engine orbit does not cover CREW-ROUTE;
+      data target Norway reachable
+    audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
 - gap_id: no-norway-fsmp-ctv
   kind: no-norway
   class: FSMP
@@ -370,44 +428,15 @@ gaps:
   - cost
   factors:
     support: 0.6
-    novelty: 0.956
+    novelty: 0.958
     feasibility: 0.333
     audience: 0.6
-    score: 0.1146
+    score: 0.1148
   factor_notes:
     support: 3 papers, saturates at 5
-    novelty: 'largest neighbour 65 papers, this cell 3: 65/(3+65)'
+    novelty: 'largest neighbour 68 papers, this cell 3: 68/(3+68)'
     feasibility: solver none covers FSMP; engine openclsim does not cover FSMP; data
       target Norway reachable
-    audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
-- gap_id: no-norway-crew-route-wtiv
-  kind: no-norway
-  class: CREW-ROUTE
-  mode: wtiv
-  support: 2
-  papers:
-  - 10.58286/29670
-  - nva:019913c8904a-add7edc5-295b-40e6-95de-2b9e983b2bba
-  why: 2 papers on CREW-ROUTE/wtiv; none tags a Norwegian region.
-  engine: orbit
-  status: open
-  base_paper: 10.58286/29670
-  kpis:
-  - availability
-  - co2_t
-  - cost
-  - fuel_t
-  factors:
-    support: 0.4
-    novelty: 0.97
-    feasibility: 0.333
-    audience: 0.6
-    score: 0.0775
-  factor_notes:
-    support: 2 papers, saturates at 5
-    novelty: 'largest neighbour 65 papers, this cell 2: 65/(2+65)'
-    feasibility: solver none covers CREW-ROUTE; engine orbit does not cover CREW-ROUTE;
-      data target Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode no -> 0.6'
 - gap_id: no-uncertainty-pdp-heli
   kind: no-uncertainty
@@ -422,13 +451,13 @@ gaps:
   kpis: *id004
   factors:
     support: 0.6
-    novelty: 0.932
+    novelty: 0.933
     feasibility: 0.0
     audience: 0.6
     score: 0.0
   factor_notes:
     support: 3 papers, saturates at 5
-    novelty: 'largest neighbour 41 papers, this cell 3: 41/(3+41)'
+    novelty: 'largest neighbour 42 papers, this cell 3: 42/(3+42)'
     feasibility: solver none covers PDP; engine replay does not cover PDP; data target
       none not reachable (no world definition or pulled data)
     audience: 'editorial weight: Norwegian target no, filmable mode yes -> 0.6'
@@ -445,13 +474,13 @@ gaps:
   kpis: *id006
   factors:
     support: 0.4
-    novelty: 0.979
+    novelty: 0.98
     feasibility: 0.0
     audience: 0.6
     score: 0.0
   factor_notes:
     support: 2 papers, saturates at 5
-    novelty: 'largest neighbour 95 papers, this cell 2: 95/(2+95)'
+    novelty: 'largest neighbour 97 papers, this cell 2: 97/(2+97)'
     feasibility: solver none covers PSV-PDP; engine air does not cover PSV-PDP; data
       target Brazil not reachable (no world definition or pulled data)
     audience: 'editorial weight: Norwegian target no, filmable mode yes -> 0.6'
