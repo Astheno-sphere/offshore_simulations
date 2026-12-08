@@ -138,3 +138,17 @@ Smallest correct source wins; every layer carries `src` + licence in `<layer>.so
    `ET-Client-Name` always. Entur's Journey Planner MCP and Transit Data MCP can be added as Claude connectors.
 5. Real data beats paper data for *validation*; paper data defines the *reproduction*. Never mix silently: the
    report says which layer came from where.
+
+## MapPackage and Rayon site context
+
+Rayon Maps is integrated as the optional Worlds v2 `site_context` layer in the
+shared MapPackage contract ([MAP_PACKAGE.md](MAP_PACKAGE.md)). It supplies
+layered CAD figure-ground (buildings, roads/paths, railways, nature, water,
+trees) for coastal/port staging, exploded views and path visualisation.
+
+It does not replace the attributed OSM/NVDB graph, Entur schedules,
+Kartverket DTM/addresses/place names, or EMODnet/Kartverket bathymetry.
+Sea legs still follow ferry/fairway geometry, land-crossing gates still apply,
+and presentation numbers still come from `report.json`. When Kartverket hosts
+are blocked, fetch/cache through Actions or a laptop, or use a labelled DEM
+fallback; Rayon keeps site-context work moving without becoming terrain truth.
