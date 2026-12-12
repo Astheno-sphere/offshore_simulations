@@ -1,0 +1,158 @@
+# Tool inventory
+
+- kartverket-stedsnavn | world | CC-BY-4.0 | wired | runs:actions
+- networkx | world | BSD-3-Clause | tested | runs:here
+- xarray-spatial | world | MIT | installed | runs:here
+- geofabrik-norway | world | ODbL-1.0 | wired | runs:actions
+- pyrosm | world | MIT | tested | runs:actions
+- osmnx | world | MIT | installed | runs:here
+- osm-coastline | world | ODbL-1.0 | tested | runs:actions
+- sodir-factmaps | world | NLOD-2.0 | wired | runs:actions
+- kartverket-depth | world | open (Kartverket terms) | manual | runs:laptop
+- ngu-oslofjord-1m | world | check | manual | runs:laptop
+- kystverket-routes | world | NLOD-2.0 | manual | runs:actions
+- searoute-py | world | Apache-2.0 | candidate | runs:here
+- osm-ship-routing | world | check | watch | runs:here
+- entur-vehicle-positions | traffic | "open (credit Source: Entur AS)" | wired | runs:actions
+- entur-journey-planner | traffic | "open (credit Source: Entur AS)" | wired | runs:actions
+- entur-gtfs | traffic | NLOD-2.0 | wired | runs:actions
+- datashader | traffic | BSD-3-Clause | installed | runs:here
+- gtfs-kit | traffic | MIT | installed | runs:here
+- r5py | traffic | "MIT or GPL-3.0" | installed | runs:actions
+- kystverket-hais | traffic | open | manual | runs:browser
+- pyais | traffic | MIT | candidate | runs:here
+- movingpandas | traffic | BSD-3-Clause | tested | runs:here
+- aisdb | traffic | check | watch | runs:here
+- danish-ais-datasets | traffic | BSD-3-Clause | watch | runs:here
+- metocean-api | metocean | check | candidate | runs:actions
+- metocean-stats | metocean | check | candidate | runs:actions
+- met-oceanforecast | metocean | CC-BY-4.0 (MET terms) | candidate | runs:actions
+- copernicusmarine | metocean | check | candidate | runs:actions
+- opendrift | metocean | check | watch | runs:here
+- ampl | solver | "proprietary (academic licence); amplpy BSD-3" | wired | runs:actions
+- pyvrp | solver | MIT | tested | runs:here
+- opt-model | solver | MIT | tested | runs:here
+- whelp | solver | MIT | tested | runs:here
+- ortools | solver | Apache-2.0 | candidate | runs:here
+- alns | solver | MIT | candidate | runs:here
+- vroom | solver | BSD-2-Clause | watch | runs:here
+- timefold | solver | Apache-2.0 | watch | runs:laptop
+- jsprit | solver | Apache-2.0 | watch | runs:laptop
+- rl4co | solver | MIT | watch | runs:actions
+- weather-routing-tool | weather-routing | MIT | candidate | runs:here
+- visir2 | weather-routing | GPL | watch | runs:here
+- simroute | weather-routing | GPL | watch | runs:here
+- weather-routing-benchmark | weather-routing | CC-BY-4.0 | watch | runs:here
+- taichi | simulation | Apache-2.0 | installed | runs:here
+- phiflow | simulation | MIT | installed | runs:here
+- capytaine | simulation | GPL-3.0 | candidate | runs:here
+- openclsim | simulation | MIT | tested | runs:here
+- air | simulation | MIT | tested | runs:here
+- opentnsim | simulation | MIT | candidate | runs:here
+- simpy | simulation | MIT | tested | runs:here
+- salabim | simulation | MIT | candidate | runs:here
+- mesa | simulation | check | watch | runs:here
+- fossen-pvs | simulation | MIT | candidate | runs:here
+- port-simulation | simulation | MIT | watch | runs:here
+- wombat | offshore-energy | Apache-2.0 | tested | runs:here
+- orbit | offshore-energy | Apache-2.0 | tested | runs:here
+- waves-nrel | offshore-energy | Apache-2.0 | watch | runs:here
+- openbridge-oicl | design | check | candidate | runs:here
+- cetos | emissions | check | candidate | runs:here
+- poeminv | emissions | check | watch | runs:here
+- skia-python | render | BSD-3-Clause | tested | runs:here
+- inter-font | assets | OFL-1.1 | tested | runs:here
+- deckgl | render | MIT | tested | runs:here
+- lonboard | render | check | watch | runs:here
+- keplergl | render | MIT | watch | runs:browser
+- blender-bpy | render | GPL | tested | runs:actions
+- cadquery | render | Apache-2.0 | tested | runs:here
+- build123d | render | Apache-2.0 | tested | runs:here
+- cadquery-ocp | render | GPL-3.0 | candidate | runs:laptop
+- ffmpeg | video | LGPL/GPL | tested | runs:here
+- remotion | video | Remotion licence (free for individuals/small teams) | tested | runs:here
+- manim | video | MIT | tested | runs:here
+- kenney-watercraft | assets | CC0 | candidate | runs:laptop
+- quaternius-ships | assets | CC0 | candidate | runs:here
+- polyhaven | assets | CC0 | watch | runs:here
+- fluentui-emoji | assets | MIT | tested | runs:here
+- fluentui-emoji-animated | assets | MIT | candidate | runs:here
+- offsim-models | assets | MIT | tested | runs:here
+- noto-emoji-svg | assets | Apache-2.0 / OFL-1.1 | candidate | runs:here
+- openmoji | assets | CC-BY-SA-4.0 | watch | runs:here
+- tabler-icons | assets | MIT | candidate | runs:here
+- iconify | assets | MIT | watch | runs:here
+- kenney-mirror | assets | CC0-1.0 | candidate | runs:here
+- gltf-cc0-samples | assets | CC0-1.0 | watch | runs:here
+- pyvista | render | MIT | tested | runs:here
+- hyperframes | motion | Apache-2.0 | tested | runs:here
+- gsap | motion | GreenSock standard no-charge licence (not OSI) | tested | runs:here
+- gsap-skills | skills | MIT | candidate | runs:here
+- hyperframes-skills | skills | Apache-2.0 | candidate | runs:here
+- motion-canvas | motion | MIT | candidate | runs:here
+- revideo | motion | MIT | watch | runs:here
+- lottie-web | motion | MIT | candidate | runs:here
+- vivus | motion | MIT | candidate | runs:here
+- roughjs | motion | MIT | candidate | runs:here
+- theatre-js | motion | "core Apache-2.0; studio AGPL-3.0" | watch | runs:laptop
+- blender-freestyle | motion | GPL | candidate | runs:here
+- trimesh | render | MIT | tested | runs:here
+- anything2explainer | motion | check | watch | runs:here
+- openmontage | motion | AGPL-3.0 | watch | runs:here
+- nora3-wind-wave | metocean | CC-BY-4.0 | candidate | runs:actions
+- norkyst-v3-800m | metocean | CC-BY-4.0 | candidate | runs:actions
+- norkyst-v3-hindcast | metocean | check | watch | runs:actions
+- mywavewam800 | metocean | check | candidate | runs:actions
+- cmems-arctic-wav | metocean | check | watch | runs:actions
+- era5-cds | metocean | "Copernicus licence (check)" | watch | runs:actions
+- xarray-netcdf4 | metocean | "Apache-2.0 / MIT (check)" | installed | runs:actions
+- cfgrib-herbie | metocean | "MIT / Apache-2.0" | watch | runs:actions
+- seeded-particles | render | MIT | tested | runs:here
+- weatherlayers-gl | render | "MPL-2.0 OR WeatherLayers terms (dual)" | watch | runs:browser
+- deckgl-community-particle | render | MIT | watch | runs:browser
+- mapbox-webgl-wind | render | ISC | watch | runs:browser
+- mpl-streamplot-textures | render | "PSF-style" | candidate | runs:here
+- kartverket-dtm10 | world | CC-BY-4.0 | candidate | runs:actions
+- kartverket-dtm-wcs | world | "open per Geonorge record (check)" | candidate | runs:actions
+- kartverket-sjokart-wfs | world | CC-BY-4.0 | watch | runs:actions
+- emodnet-bathymetry | world | "public domain w/ attribution (check)" | watch | runs:actions
+- copernicus-dem-glo30 | world | "Copernicus free and open (attribution)" | watch | runs:actions
+- scikit-image | world | BSD-3-Clause | tested | runs:here
+- gdal-tools | world | MIT | candidate | runs:here
+- pydelatin | world | MIT | tested | runs:here
+- martini-rtin | render | check | watch | runs:browser
+- rio-rgbify | world | check | watch | runs:here
+- deckgl-terrainlayer | render | MIT | candidate | runs:here
+- pmtiles | world | BSD-3-Clause | candidate | runs:actions
+- protomaps-builds | world | "ODbL (OSM data)" | candidate | runs:actions
+- planetiler | world | "Apache-2.0 (output ODbL)" | watch | runs:actions
+- maplibre-overlay | render | BSD-3-Clause | watch | runs:browser
+- overture-maps | world | "ODbL for buildings/base (check)" | watch | runs:actions
+- deckgl-flyto | render | MIT | candidate | runs:here
+- deckgl-postprocess | render | MIT | candidate | runs:here
+- lumagl-effects | render | MIT | candidate | runs:here
+- lottiefiles-free | assets | "Lottie Simple License" | candidate | runs:browser
+- pixabay-audio | assets | "Pixabay Content License (no attribution)" | candidate | runs:browser
+- freesound-cc0 | assets | "per clip: use CC0 only" | candidate | runs:browser
+- entur-mcp | mcp | "open (credit Source: Entur AS)" | candidate | runs:laptop
+- ampl-mcp | mcp | MIT | wired | runs:laptop
+- blender-mcp | mcp | MIT | candidate | runs:laptop
+- qgis-mcp | mcp | check | candidate | runs:laptop
+- osm-mcp | mcp | MIT | watch | runs:laptop
+- rhino-mcp | mcp | check | watch | runs:laptop
+- remotion-skill | skills | check | candidate | runs:here
+- simpy-skill | skills | check | candidate | runs:here
+- anthropic-skills | skills | check | watch | runs:here
+- cl-skills | skills | MIT | tested | runs:here
+- pdfplumber | benchmarks | MIT | tested | runs:here
+- grobid | benchmarks | Apache-2.0 | candidate | runs:actions
+- ocrmypdf | benchmarks | MPL-2.0 | candidate | runs:actions
+- vrplib | benchmarks | check | candidate | runs:here
+- mirplib | benchmarks | MIT | watch | runs:laptop
+- nafstad-2020 | benchmarks | CC-BY-4.0 | candidate | runs:here
+- lubnina-2024 | benchmarks | check | watch | runs:here
+- barentswatch-ais | traffic | "NLOD-2.0 (check)" | wired | runs:actions
+- openalex-api | benchmarks | CC0-1.0 | wired | runs:actions
+- crossref-api | benchmarks | check | wired | runs:actions
+- arxiv-api | benchmarks | check | wired | runs:actions
+- nva-api | benchmarks | check | wired | runs:actions

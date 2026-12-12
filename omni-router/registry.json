@@ -1,0 +1,2354 @@
+[
+ {
+  "name": "kartverket-stedsnavn",
+  "title": "Kartverket place names API (stedsnavn)",
+  "url": "https://ws.geonorge.no/stedsnavn/v1/",
+  "layer": "world",
+  "licence": "CC-BY-4.0",
+  "status": "wired",
+  "capabilities": [
+   "world",
+   "kartverket-stedsnavn"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "networkx",
+  "title": "NetworkX",
+  "url": "https://github.com/networkx/networkx",
+  "layer": "world",
+  "licence": "BSD-3-Clause",
+  "status": "tested",
+  "capabilities": [
+   "world",
+   "networkx"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "xarray-spatial",
+  "title": "xarray-spatial",
+  "url": "https://github.com/makepath/xarray-spatial",
+  "layer": "world",
+  "licence": "MIT",
+  "status": "installed",
+  "capabilities": [
+   "world",
+   "xarray-spatial"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "geofabrik-norway",
+  "title": "Geofabrik Norway OSM extract",
+  "url": "https://download.geofabrik.de/europe/norway.html",
+  "layer": "world",
+  "licence": "ODbL-1.0",
+  "status": "wired",
+  "capabilities": [
+   "world",
+   "geofabrik-norway"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "pyrosm",
+  "title": "pyrosm",
+  "url": "https://github.com/HTenkanen/pyrosm",
+  "layer": "world",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "world",
+   "pyrosm"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "osmnx",
+  "title": "OSMnx",
+  "url": "https://github.com/gboeing/osmnx",
+  "layer": "world",
+  "licence": "MIT",
+  "status": "installed",
+  "capabilities": [
+   "world",
+   "osmnx"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "osm-coastline",
+  "title": "OpenStreetMap coastline via Overpass",
+  "url": "https://overpass-api.de",
+  "layer": "world",
+  "licence": "ODbL-1.0",
+  "status": "tested",
+  "capabilities": [
+   "world",
+   "osm-coastline"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "sodir-factmaps",
+  "title": "Norwegian Offshore Directorate FactMaps (WGS84 FeatureServer)",
+  "url": "https://factmaps.sodir.no/api/rest/services/Factmaps/FactMapsWGS84/FeatureServer",
+  "layer": "world",
+  "licence": "NLOD-2.0",
+  "status": "wired",
+  "capabilities": [
+   "world",
+   "sodir-factmaps"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "kartverket-depth",
+  "title": "Kartverket Sj\u00f8kart \u2013 Dybdedata",
+  "url": "https://data.norge.no/en/datasets/48cc18ef-1317-3ddd-9ca4-a06d8ffa0196",
+  "layer": "world",
+  "licence": "open (Kartverket terms)",
+  "status": "manual",
+  "capabilities": [
+   "world",
+   "kartverket-depth"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "ngu-oslofjord-1m",
+  "title": "NGU bathymetry Oslofjorden 1 m grid",
+  "url": "https://www.geonorge.no/geonetworktest/srv/api/records/80321d12-119e-4d0c-886b-4b087843b688",
+  "layer": "world",
+  "licence": "check",
+  "status": "manual",
+  "capabilities": [
+   "world",
+   "ngu-oslofjord-1m"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "kystverket-routes",
+  "title": "Kystverket reference routes for navigation",
+  "url": "https://data.norge.no/en/datasets/00014e4a-0be4-3fac-868c-ede03b09ce5c/reference-routes-for-navigation",
+  "layer": "world",
+  "licence": "NLOD-2.0",
+  "status": "manual",
+  "capabilities": [
+   "world",
+   "kystverket-routes"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "searoute-py",
+  "title": "searoute-py",
+  "url": "https://github.com/genthalili/searoute-py",
+  "layer": "world",
+  "licence": "Apache-2.0",
+  "status": "candidate",
+  "capabilities": [
+   "world",
+   "searoute-py"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "osm-ship-routing",
+  "title": "OpenStreetMap-Ship-Routing",
+  "url": "https://github.com/sibmr/OpenStreetMap-Ship-Routing",
+  "layer": "world",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "world",
+   "osm-ship-routing"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "entur-vehicle-positions",
+  "title": "Entur Vehicle Positions API",
+  "url": "https://api.entur.io/realtime/v2/vehicles/graphql",
+  "layer": "traffic",
+  "licence": "\"open (credit Source: Entur AS)\"",
+  "status": "wired",
+  "capabilities": [
+   "traffic",
+   "entur-vehicle-positions"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "entur-journey-planner",
+  "title": "Entur Journey Planner API",
+  "url": "https://api.entur.io/journey-planner/v3/graphql",
+  "layer": "traffic",
+  "licence": "\"open (credit Source: Entur AS)\"",
+  "status": "wired",
+  "capabilities": [
+   "traffic",
+   "entur-journey-planner"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "entur-gtfs",
+  "title": "Entur national aggregated GTFS",
+  "url": "https://developer.entur.org/stops-and-timetable-data",
+  "layer": "traffic",
+  "licence": "NLOD-2.0",
+  "status": "wired",
+  "capabilities": [
+   "traffic",
+   "entur-gtfs"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "datashader",
+  "title": "Datashader",
+  "url": "https://github.com/holoviz/datashader",
+  "layer": "traffic",
+  "licence": "BSD-3-Clause",
+  "status": "installed",
+  "capabilities": [
+   "traffic",
+   "datashader"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "gtfs-kit",
+  "title": "GTFS Kit",
+  "url": "https://github.com/mrcagney/gtfs_kit",
+  "layer": "traffic",
+  "licence": "MIT",
+  "status": "installed",
+  "capabilities": [
+   "traffic",
+   "gtfs-kit"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "r5py",
+  "title": "r5py (Conveyal R5)",
+  "url": "https://github.com/r5py/r5py",
+  "layer": "traffic",
+  "licence": "\"MIT or GPL-3.0\"",
+  "status": "installed",
+  "capabilities": [
+   "traffic",
+   "r5py"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "kystverket-hais",
+  "title": "Kystverket Historic AIS (HAIS)",
+  "url": "https://hais.kystverket.no/",
+  "layer": "traffic",
+  "licence": "open",
+  "status": "manual",
+  "capabilities": [
+   "traffic",
+   "kystverket-hais"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "pyais",
+  "title": "pyais",
+  "url": "https://github.com/M0r13n/pyais",
+  "layer": "traffic",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "traffic",
+   "pyais"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "movingpandas",
+  "title": "MovingPandas",
+  "url": "https://github.com/movingpandas/movingpandas",
+  "layer": "traffic",
+  "licence": "BSD-3-Clause",
+  "status": "tested",
+  "capabilities": [
+   "traffic",
+   "movingpandas"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "aisdb",
+  "title": "AISdb (Dalhousie MERIDIAN)",
+  "url": "https://pypi.org/project/aisdb/",
+  "layer": "traffic",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "traffic",
+   "aisdb"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "danish-ais-datasets",
+  "title": "Datasets of AIS trajectories from Danish waters",
+  "url": "https://github.com/KristofferOlesen/Datasets-of-AIS-Trajectories-from-Danish-Waters",
+  "layer": "traffic",
+  "licence": "BSD-3-Clause",
+  "status": "watch",
+  "capabilities": [
+   "traffic",
+   "danish-ais-datasets"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "metocean-api",
+  "title": "metocean-api (MET Norway)",
+  "url": "https://github.com/MET-OM/metocean-api",
+  "layer": "metocean",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "metocean",
+   "metocean-api"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "metocean-stats",
+  "title": "metocean-stats (MET Norway)",
+  "url": "https://github.com/MET-OM/metocean-stats",
+  "layer": "metocean",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "metocean",
+   "metocean-stats"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "met-oceanforecast",
+  "title": "MET Norway oceanforecast API",
+  "url": "https://api.met.no/doc/oceanforecast/datamodel",
+  "layer": "metocean",
+  "licence": "CC-BY-4.0 (MET terms)",
+  "status": "candidate",
+  "capabilities": [
+   "metocean",
+   "met-oceanforecast"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "copernicusmarine",
+  "title": "Copernicus Marine Toolbox",
+  "url": "https://github.com/mercator-ocean/copernicus-marine-toolbox",
+  "layer": "metocean",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "metocean",
+   "copernicusmarine"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "opendrift",
+  "title": "OpenDrift (MET Norway)",
+  "url": "https://github.com/OpenDrift/opendrift",
+  "layer": "metocean",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "metocean",
+   "opendrift"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "ampl",
+  "title": "AMPL (amplpy) with HiGHS/CBC",
+  "url": "https://ampl.com",
+  "layer": "solver",
+  "licence": "\"proprietary (academic licence); amplpy BSD-3\"",
+  "status": "wired",
+  "capabilities": [
+   "solver",
+   "ampl"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "pyvrp",
+  "title": "PyVRP",
+  "url": "https://github.com/PyVRP/PyVRP",
+  "layer": "solver",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "solver",
+   "pyvrp"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "opt-model",
+  "title": "opt-model (Pyomo + HiGHS)",
+  "url": "https://github.com/Astheno-sphere/computational_Logistics/tree/main/skills/opt-model",
+  "layer": "solver",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "solver",
+   "opt-model"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "ortools",
+  "title": "Google OR-Tools",
+  "url": "https://github.com/google/or-tools",
+  "layer": "solver",
+  "licence": "Apache-2.0",
+  "status": "candidate",
+  "capabilities": [
+   "solver",
+   "ortools"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "alns",
+  "title": "ALNS (N-Wouda)",
+  "url": "https://github.com/N-Wouda/ALNS",
+  "layer": "solver",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "solver",
+   "alns"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "vroom",
+  "title": "VROOM",
+  "url": "https://github.com/VROOM-Project/vroom",
+  "layer": "solver",
+  "licence": "BSD-2-Clause",
+  "status": "watch",
+  "capabilities": [
+   "solver",
+   "vroom"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "timefold",
+  "title": "Timefold Solver",
+  "url": "https://github.com/TimefoldAI/timefold-solver",
+  "layer": "solver",
+  "licence": "Apache-2.0",
+  "status": "watch",
+  "capabilities": [
+   "solver",
+   "timefold"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "jsprit",
+  "title": "jsprit",
+  "url": "https://github.com/graphhopper/jsprit",
+  "layer": "solver",
+  "licence": "Apache-2.0",
+  "status": "watch",
+  "capabilities": [
+   "solver",
+   "jsprit"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "rl4co",
+  "title": "RL4CO",
+  "url": "https://github.com/ai4co/rl4co",
+  "layer": "solver",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "solver",
+   "rl4co"
+  ],
+  "output": "solver",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "weather-routing-tool",
+  "title": "52North WeatherRoutingTool",
+  "url": "https://github.com/52North/WeatherRoutingTool",
+  "layer": "weather-routing",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "weather-routing",
+   "weather-routing-tool"
+  ],
+  "output": "weather-routing",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "visir2",
+  "title": "VISIR-2",
+  "url": "https://zenodo.org/records/15497175",
+  "layer": "weather-routing",
+  "licence": "GPL",
+  "status": "watch",
+  "capabilities": [
+   "weather-routing",
+   "visir2"
+  ],
+  "output": "weather-routing",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "simroute",
+  "title": "SIMROUTE",
+  "url": "https://github.com/ManelGrifoll/SIMROUTE",
+  "layer": "weather-routing",
+  "licence": "GPL",
+  "status": "watch",
+  "capabilities": [
+   "weather-routing",
+   "simroute"
+  ],
+  "output": "weather-routing",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "weather-routing-benchmark",
+  "title": "weather-routing-benchmark",
+  "url": "https://github.com/AhmedAredah/weather-routing-benchmark",
+  "layer": "weather-routing",
+  "licence": "CC-BY-4.0",
+  "status": "watch",
+  "capabilities": [
+   "weather-routing",
+   "weather-routing-benchmark"
+  ],
+  "output": "weather-routing",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "taichi",
+  "title": "Taichi Lang",
+  "url": "https://github.com/taichi-dev/taichi",
+  "layer": "simulation",
+  "licence": "Apache-2.0",
+  "status": "installed",
+  "capabilities": [
+   "simulation",
+   "taichi"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "phiflow",
+  "title": "PhiFlow",
+  "url": "https://github.com/tum-pbs/PhiFlow",
+  "layer": "simulation",
+  "licence": "MIT",
+  "status": "installed",
+  "capabilities": [
+   "simulation",
+   "phiflow"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "capytaine",
+  "title": "Capytaine (BEM hydrodynamics)",
+  "url": "https://github.com/capytaine/capytaine",
+  "layer": "simulation",
+  "licence": "GPL-3.0",
+  "status": "candidate",
+  "capabilities": [
+   "simulation",
+   "capytaine"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "opentnsim",
+  "title": "OpenTNSim (TU Delft)",
+  "url": "https://github.com/TUDelft-CITG/OpenTNSim",
+  "layer": "simulation",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "simulation",
+   "opentnsim"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "simpy",
+  "title": "SimPy",
+  "url": "https://gitlab.com/team-simpy/simpy",
+  "layer": "simulation",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "simulation",
+   "simpy"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "salabim",
+  "title": "salabim",
+  "url": "https://github.com/salabim/salabim",
+  "layer": "simulation",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "simulation",
+   "salabim"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "mesa",
+  "title": "Mesa",
+  "url": "https://github.com/projectmesa/mesa",
+  "layer": "simulation",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "simulation",
+   "mesa"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "fossen-pvs",
+  "title": "PythonVehicleSimulator (Fossen)",
+  "url": "https://github.com/cybergalactic/PythonVehicleSimulator",
+  "layer": "simulation",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "simulation",
+   "fossen-pvs"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "port-simulation",
+  "title": "port-simulation (spartalab)",
+  "url": "https://github.com/spartalab/port-simulation",
+  "layer": "simulation",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "simulation",
+   "port-simulation"
+  ],
+  "output": "simulation",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "wombat",
+  "title": "WOMBAT (NREL)",
+  "url": "https://github.com/NLRWindSystems/WOMBAT",
+  "layer": "offshore-energy",
+  "licence": "Apache-2.0",
+  "status": "tested",
+  "capabilities": [
+   "offshore-energy",
+   "wombat"
+  ],
+  "output": "offshore-energy",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "orbit",
+  "title": "ORBIT (NREL)",
+  "url": "https://github.com/WISDEM/ORBIT",
+  "layer": "offshore-energy",
+  "licence": "Apache-2.0",
+  "status": "tested",
+  "capabilities": [
+   "offshore-energy",
+   "orbit"
+  ],
+  "output": "offshore-energy",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "waves-nrel",
+  "title": "WAVES (offshore wind lifecycle)",
+  "url": "https://github.com/NatLabRockies/WAVES",
+  "layer": "offshore-energy",
+  "licence": "Apache-2.0",
+  "status": "watch",
+  "capabilities": [
+   "offshore-energy",
+   "waves-nrel"
+  ],
+  "output": "offshore-energy",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "openbridge-oicl",
+  "title": "OpenBridge web components",
+  "url": "https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents",
+  "layer": "design",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "design",
+   "openbridge-oicl"
+  ],
+  "output": "design",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "cetos",
+  "title": "cetos (RISE Maritime)",
+  "url": "https://github.com/RISE-Maritime/cetos",
+  "layer": "emissions",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "emissions",
+   "cetos"
+  ],
+  "output": "emissions",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "poeminv",
+  "title": "poeminv (Navisense)",
+  "url": "https://pypi.org/project/poeminv/",
+  "layer": "emissions",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "emissions",
+   "poeminv"
+  ],
+  "output": "emissions",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "skia-python",
+  "title": "skia-python",
+  "url": "https://github.com/kyamagu/skia-python",
+  "layer": "render",
+  "licence": "BSD-3-Clause",
+  "status": "tested",
+  "capabilities": [
+   "render",
+   "skia-python"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "inter-font",
+  "title": "Inter 4.1 (static TTFs)",
+  "url": "https://github.com/rsms/inter",
+  "layer": "assets",
+  "licence": "OFL-1.1",
+  "status": "tested",
+  "capabilities": [
+   "assets",
+   "inter-font"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "lonboard",
+  "title": "lonboard",
+  "url": "https://github.com/developmentseed/lonboard",
+  "layer": "render",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "render",
+   "lonboard"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "keplergl",
+  "title": "kepler.gl",
+  "url": "https://github.com/keplergl/kepler.gl",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "render",
+   "keplergl"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "blender-bpy",
+  "title": "Blender as Python module (bpy 5.2)",
+  "url": "https://pypi.org/project/bpy/",
+  "layer": "render",
+  "licence": "GPL",
+  "status": "tested",
+  "capabilities": [
+   "render",
+   "blender-bpy"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "cadquery",
+  "title": "CadQuery",
+  "url": "https://github.com/CadQuery/cadquery",
+  "layer": "render",
+  "licence": "Apache-2.0",
+  "status": "tested",
+  "capabilities": [
+   "render",
+   "cadquery"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "build123d",
+  "title": "build123d",
+  "url": "https://github.com/gumyr/build123d",
+  "layer": "render",
+  "licence": "Apache-2.0",
+  "status": "tested",
+  "capabilities": [
+   "render",
+   "build123d"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "blendergis",
+  "title": "BlenderGIS",
+  "url": "https://github.com/domlysz/BlenderGIS",
+  "layer": "render",
+  "licence": "GPL-3.0",
+  "status": "candidate",
+  "capabilities": [
+   "render",
+   "blendergis"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "ffmpeg",
+  "title": "FFmpeg",
+  "url": "https://ffmpeg.org",
+  "layer": "video",
+  "licence": "LGPL/GPL",
+  "status": "tested",
+  "capabilities": [
+   "video",
+   "ffmpeg"
+  ],
+  "output": "video",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "remotion",
+  "title": "Remotion",
+  "url": "https://github.com/remotion-dev/remotion",
+  "layer": "video",
+  "licence": "Remotion licence (free for individuals/small teams)",
+  "status": "tested",
+  "capabilities": [
+   "video",
+   "remotion"
+  ],
+  "output": "video",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "manim",
+  "title": "Manim Community",
+  "url": "https://github.com/ManimCommunity/manim",
+  "layer": "video",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "video",
+   "manim"
+  ],
+  "output": "video",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "kenney-watercraft",
+  "title": "Kenney Watercraft Kit",
+  "url": "https://kenney-assets.itch.io/watercraft-kit",
+  "layer": "assets",
+  "licence": "CC0",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "kenney-watercraft"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "quaternius-ships",
+  "title": "Quaternius LowPoly Ship Pack",
+  "url": "https://opengameart.org/content/lowpoly-ship-pack",
+  "layer": "assets",
+  "licence": "CC0",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "quaternius-ships"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "polyhaven",
+  "title": "Poly Haven",
+  "url": "https://polyhaven.com",
+  "layer": "assets",
+  "licence": "CC0",
+  "status": "watch",
+  "capabilities": [
+   "assets",
+   "polyhaven"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "fluentui-emoji",
+  "title": "Microsoft Fluent Emoji (3D style)",
+  "url": "https://github.com/microsoft/fluentui-emoji",
+  "layer": "assets",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "assets",
+   "fluentui-emoji"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "fluentui-emoji-animated",
+  "title": "Fluent Emoji Animated",
+  "url": "https://github.com/microsoft/fluentui-emoji-animated",
+  "layer": "assets",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "fluentui-emoji-animated"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "offsim-models",
+  "title": "offsim low-poly glTF models (ours)",
+  "url": "https://github.com/Astheno-sphere/offshore_simulations/tree/main/offsim/assets/models",
+  "layer": "assets",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "assets",
+   "offsim-models"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "noto-emoji-svg",
+  "title": "Noto Color Emoji (SVG)",
+  "url": "https://github.com/adobe-fonts/noto-emoji-svg",
+  "layer": "assets",
+  "licence": "Apache-2.0 / OFL-1.1",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "noto-emoji-svg"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "openmoji",
+  "title": "OpenMoji",
+  "url": "https://github.com/hfg-gmuend/openmoji",
+  "layer": "assets",
+  "licence": "CC-BY-SA-4.0",
+  "status": "watch",
+  "capabilities": [
+   "assets",
+   "openmoji"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "tabler-icons",
+  "title": "Tabler Icons",
+  "url": "https://github.com/tabler/tabler-icons",
+  "layer": "assets",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "tabler-icons"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "iconify",
+  "title": "Iconify",
+  "url": "https://github.com/iconify/iconify",
+  "layer": "assets",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "assets",
+   "iconify"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "kenney-mirror",
+  "title": "Kenney asset pack mirror (GitHub)",
+  "url": "https://github.com/iwenzhou/kenney",
+  "layer": "assets",
+  "licence": "CC0-1.0",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "kenney-mirror"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "gltf-cc0-samples",
+  "title": "CC0 glTF sample assets",
+  "url": "https://github.com/Kibsgaard/gltf-sample-assets",
+  "layer": "assets",
+  "licence": "CC0-1.0",
+  "status": "watch",
+  "capabilities": [
+   "assets",
+   "gltf-cc0-samples"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "pyvista",
+  "title": "PyVista",
+  "url": "https://github.com/pyvista/pyvista",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "render",
+   "pyvista"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "hyperframes",
+  "title": "HyperFrames (HeyGen)",
+  "url": "https://github.com/heygen-com/hyperframes",
+  "layer": "motion",
+  "licence": "Apache-2.0",
+  "status": "tested",
+  "capabilities": [
+   "motion",
+   "hyperframes"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "gsap",
+  "title": "GSAP (GreenSock)",
+  "url": "https://github.com/greensock/GSAP",
+  "layer": "motion",
+  "licence": "GreenSock standard no-charge licence (not OSI)",
+  "status": "tested",
+  "capabilities": [
+   "motion",
+   "gsap"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "gsap-skills",
+  "title": "GSAP AI skills",
+  "url": "https://github.com/greensock/gsap-skills",
+  "layer": "skills",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "skills",
+   "gsap-skills"
+  ],
+  "output": "skills",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "hyperframes-skills",
+  "title": "HyperFrames skills",
+  "url": "https://github.com/heygen-com/hyperframes",
+  "layer": "skills",
+  "licence": "Apache-2.0",
+  "status": "candidate",
+  "capabilities": [
+   "skills",
+   "hyperframes-skills"
+  ],
+  "output": "skills",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "motion-canvas",
+  "title": "Motion Canvas",
+  "url": "https://github.com/motion-canvas/motion-canvas",
+  "layer": "motion",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "motion",
+   "motion-canvas"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "revideo",
+  "title": "Revideo",
+  "url": "https://github.com/midrender/revideo",
+  "layer": "motion",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "motion",
+   "revideo"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "lottie-web",
+  "title": "lottie-web",
+  "url": "https://github.com/airbnb/lottie-web",
+  "layer": "motion",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "motion",
+   "lottie-web"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "vivus",
+  "title": "Vivus",
+  "url": "https://github.com/maxwellito/vivus",
+  "layer": "motion",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "motion",
+   "vivus"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "roughjs",
+  "title": "Rough.js",
+  "url": "https://github.com/rough-stuff/rough",
+  "layer": "motion",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "motion",
+   "roughjs"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "theatre-js",
+  "title": "Theatre.js",
+  "url": "https://github.com/theatre-js/theatre",
+  "layer": "motion",
+  "licence": "\"core Apache-2.0; studio AGPL-3.0\"",
+  "status": "watch",
+  "capabilities": [
+   "motion",
+   "theatre-js"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "blender-freestyle",
+  "title": "Blender Freestyle + SVG exporter (bundled)",
+  "url": "https://docs.blender.org/manual/en/latest/render/freestyle/index.html",
+  "layer": "motion",
+  "licence": "GPL",
+  "status": "candidate",
+  "capabilities": [
+   "motion",
+   "blender-freestyle"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "trimesh",
+  "title": "trimesh",
+  "url": "https://github.com/mikedh/trimesh",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "render",
+   "trimesh"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "anything2explainer",
+  "title": "anything2explainer",
+  "url": "https://github.com/Vincentwei1021/anything2explainer",
+  "layer": "motion",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "motion",
+   "anything2explainer"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "openmontage",
+  "title": "OpenMontage",
+  "url": "https://github.com/calesthio/OpenMontage",
+  "layer": "motion",
+  "licence": "AGPL-3.0",
+  "status": "watch",
+  "capabilities": [
+   "motion",
+   "openmontage"
+  ],
+  "output": "motion",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "nora3-wind-wave",
+  "title": "\"NORA3 wind + wave hindcast (MET Norway)\"",
+  "url": "https://data.met.no/dataset/ddb4c5d1-70b5-4d09-98a8-fadbf5e2d2ba",
+  "layer": "metocean",
+  "licence": "CC-BY-4.0",
+  "status": "candidate",
+  "capabilities": [
+   "metocean",
+   "nora3-wind-wave"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "norkyst-v3-800m",
+  "title": "\"NorKyst v3 800 m ocean forecast archive\"",
+  "url": "https://data.met.no/dataset/1250dfdf-975c-4c5e-85d4-745506402f06",
+  "layer": "metocean",
+  "licence": "CC-BY-4.0",
+  "status": "candidate",
+  "capabilities": [
+   "metocean",
+   "norkyst-v3-800m"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "norkyst-v3-hindcast",
+  "title": "\"NorKyst v3 hindcast catalogue\"",
+  "url": "https://thredds.met.no/thredds/catalog/romshindcast/norkyst_v3/catalog.html",
+  "layer": "metocean",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "metocean",
+   "norkyst-v3-hindcast"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "mywavewam800",
+  "title": "\"MET Norway WAM 800 m coastal wave forecast\"",
+  "url": "https://thredds.met.no/thredds/fou-hi/mywavewam800.html",
+  "layer": "metocean",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "metocean",
+   "mywavewam800"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "cmems-arctic-wav",
+  "title": "\"Copernicus Marine Arctic WAM forecast\"",
+  "url": "https://data.marine.copernicus.eu/product/ARCTIC_ANALYSIS_FORECAST_WAV_002_014",
+  "layer": "metocean",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "metocean",
+   "cmems-arctic-wav"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "era5-cds",
+  "title": "\"ERA5 single levels (Copernicus CDS)\"",
+  "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
+  "layer": "metocean",
+  "licence": "\"Copernicus licence (check)\"",
+  "status": "watch",
+  "capabilities": [
+   "metocean",
+   "era5-cds"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "xarray-netcdf4",
+  "title": "\"xarray + netCDF4 (+ zarr)\"",
+  "url": "https://pypi.org/project/xarray/",
+  "layer": "metocean",
+  "licence": "\"Apache-2.0 / MIT (check)\"",
+  "status": "installed",
+  "capabilities": [
+   "metocean",
+   "xarray-netcdf4"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "cfgrib-herbie",
+  "title": "\"cfgrib + herbie-data (GRIB)\"",
+  "url": "https://pypi.org/project/herbie-data/",
+  "layer": "metocean",
+  "licence": "\"MIT / Apache-2.0\"",
+  "status": "watch",
+  "capabilities": [
+   "metocean",
+   "cfgrib-herbie"
+  ],
+  "output": "metocean",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "weatherlayers-gl",
+  "title": "\"WeatherLayers GL\"",
+  "url": "https://github.com/weatherlayers/weatherlayers-gl",
+  "layer": "render",
+  "licence": "\"MPL-2.0 OR WeatherLayers terms (dual)\"",
+  "status": "watch",
+  "capabilities": [
+   "render",
+   "weatherlayers-gl"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "deckgl-community-particle",
+  "title": "\"deck.gl-community ParticleLayer\"",
+  "url": "https://visgl.github.io/deck.gl-community/docs/modules/geo-layers/api-reference/particle-layer",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "render",
+   "deckgl-community-particle"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "mapbox-webgl-wind",
+  "title": "\"mapbox/webgl-wind\"",
+  "url": "https://github.com/mapbox/webgl-wind",
+  "layer": "render",
+  "licence": "ISC",
+  "status": "watch",
+  "capabilities": [
+   "render",
+   "mapbox-webgl-wind"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "mpl-streamplot-textures",
+  "title": "\"matplotlib streamplot/quiver textures\"",
+  "url": "https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.streamplot.html",
+  "layer": "render",
+  "licence": "\"PSF-style\"",
+  "status": "candidate",
+  "capabilities": [
+   "render",
+   "mpl-streamplot-textures"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "kartverket-dtm10",
+  "title": "\"Kartverket DTM 10 m terrain model\"",
+  "url": "https://nedlasting.geonorge.no/api/capabilities/",
+  "layer": "world",
+  "licence": "CC-BY-4.0",
+  "status": "candidate",
+  "capabilities": [
+   "world",
+   "kartverket-dtm10"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "kartverket-seabed-dtm",
+  "title": "\"Kartverket seabed terrain models 5/25/50 m (WCS)\"",
+  "url": "https://wms.geonorge.no/skwms1/wms.dtm2?request=getcapabilities&service=wcs",
+  "layer": "world",
+  "licence": "\"open per Geonorge record (check)\"",
+  "status": "candidate",
+  "capabilities": [
+   "world",
+   "kartverket-seabed-dtm"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "kartverket-sjokart-wfs",
+  "title": "\"Kartverket Sj\u00f8kart Dybdedata (WFS)\"",
+  "url": "https://wfs.geonorge.no/skwms1/wfs.dybdedata?service=WFS&request=GetCapabilities",
+  "layer": "world",
+  "licence": "CC-BY-4.0",
+  "status": "watch",
+  "capabilities": [
+   "world",
+   "kartverket-sjokart-wfs"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "gebco-grid",
+  "title": "\"GEBCO gridded bathymetry\"",
+  "url": "https://www.gebco.net/data-products/gridded-bathymetry-data",
+  "layer": "world",
+  "licence": "\"public domain w/ attribution (check)\"",
+  "status": "watch",
+  "capabilities": [
+   "world",
+   "gebco-grid"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "copernicus-dem-glo30",
+  "title": "\"Copernicus DEM GLO-30\"",
+  "url": "https://registry.opendata.aws/copernicus-dem/",
+  "layer": "world",
+  "licence": "\"Copernicus free and open (attribution)\"",
+  "status": "watch",
+  "capabilities": [
+   "world",
+   "copernicus-dem-glo30"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "scikit-image",
+  "title": "scikit-image (find_contours)",
+  "url": "https://github.com/scikit-image/scikit-image",
+  "layer": "world",
+  "licence": "BSD-3-Clause",
+  "status": "tested",
+  "capabilities": [
+   "world",
+   "scikit-image"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "gdal-tools",
+  "title": "\"GDAL gdaldem / gdal_contour\"",
+  "url": "https://gdal.org/programs/gdaldem.html",
+  "layer": "world",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "world",
+   "gdal-tools"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "pydelatin",
+  "title": "\"pydelatin (Delatin TIN mesher)\"",
+  "url": "https://pypi.org/project/pydelatin",
+  "layer": "world",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "world",
+   "pydelatin"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "martini-rtin",
+  "title": "\"Martini (RTIN)\"",
+  "url": "https://github.com/mapbox/martini",
+  "layer": "render",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "render",
+   "martini-rtin"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "rio-rgbify",
+  "title": "\"rio-rgbify\"",
+  "url": "https://github.com/mapbox/rio-rgbify",
+  "layer": "world",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "world",
+   "rio-rgbify"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "deckgl-terrainlayer",
+  "title": "\"deck.gl TerrainLayer / SimpleMeshLayer / BitmapLayer\"",
+  "url": "https://deck.gl/docs/api-reference/geo-layers/terrain-layer",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "render",
+   "deckgl-terrainlayer"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "pmtiles",
+  "title": "\"PMTiles + CLI\"",
+  "url": "https://github.com/protomaps/PMTiles",
+  "layer": "world",
+  "licence": "BSD-3-Clause",
+  "status": "candidate",
+  "capabilities": [
+   "world",
+   "pmtiles"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "protomaps-builds",
+  "title": "\"Protomaps daily basemap builds\"",
+  "url": "https://maps.protomaps.com/builds/",
+  "layer": "world",
+  "licence": "\"ODbL (OSM data)\"",
+  "status": "candidate",
+  "capabilities": [
+   "world",
+   "protomaps-builds"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "planetiler",
+  "title": "Planetiler",
+  "url": "https://github.com/onthegomap/planetiler",
+  "layer": "world",
+  "licence": "\"Apache-2.0 (output ODbL)\"",
+  "status": "watch",
+  "capabilities": [
+   "world",
+   "planetiler"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "maplibre-overlay",
+  "title": "\"deck.gl + MapLibre (interleaved)\"",
+  "url": "https://deck.gl/docs/developer-guide/base-maps/using-with-maplibre",
+  "layer": "render",
+  "licence": "BSD-3-Clause",
+  "status": "watch",
+  "capabilities": [
+   "render",
+   "maplibre-overlay"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "overture-maps",
+  "title": "\"Overture Maps (buildings/base)\"",
+  "url": "https://docs.overturemaps.org/",
+  "layer": "world",
+  "licence": "\"ODbL for buildings/base (check)\"",
+  "status": "watch",
+  "capabilities": [
+   "world",
+   "overture-maps"
+  ],
+  "output": "world",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "deckgl-flyto",
+  "title": "\"deck.gl FlyToInterpolator (interpolateProps)\"",
+  "url": "https://deck.gl/docs/api-reference/core/fly-to-interpolator",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "render",
+   "deckgl-flyto"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "deckgl-postprocess",
+  "title": "\"deck.gl PostProcessEffect + LightingEffect\"",
+  "url": "https://github.com/visgl/deck.gl/blob/master/docs/api-reference/core/post-process-effect.md",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "render",
+   "deckgl-postprocess"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "lumagl-effects",
+  "title": "\"@luma.gl/effects shader passes\"",
+  "url": "https://www.npmjs.com/package/@luma.gl/effects",
+  "layer": "render",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "render",
+   "lumagl-effects"
+  ],
+  "output": "render",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "lottiefiles-free",
+  "title": "\"LottieFiles free animations\"",
+  "url": "https://help.lottiefiles.com/commercial-use-guide",
+  "layer": "assets",
+  "licence": "\"Lottie Simple License\"",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "lottiefiles-free"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "pixabay-audio",
+  "title": "\"Pixabay music and sound effects\"",
+  "url": "https://pixabay.com/service/license-summary/",
+  "layer": "assets",
+  "licence": "\"Pixabay Content License (no attribution)\"",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "pixabay-audio"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "freesound-cc0",
+  "title": "\"Freesound (CC0 only)\"",
+  "url": "https://freesound.org/",
+  "layer": "assets",
+  "licence": "\"per clip: use CC0 only\"",
+  "status": "candidate",
+  "capabilities": [
+   "assets",
+   "freesound-cc0"
+  ],
+  "output": "assets",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "ampl-mcp",
+  "title": "ampl_mcp (our MCP server for AMPL)",
+  "url": "https://github.com/Astheno-sphere/offshore_simulations/tree/main/tools/ampl_mcp",
+  "layer": "mcp",
+  "licence": "MIT",
+  "status": "wired",
+  "capabilities": [
+   "mcp",
+   "ampl-mcp"
+  ],
+  "output": "mcp",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "blender-mcp",
+  "title": "BlenderMCP",
+  "url": "https://github.com/ahujasid/blender-mcp",
+  "layer": "mcp",
+  "licence": "MIT",
+  "status": "candidate",
+  "capabilities": [
+   "mcp",
+   "blender-mcp"
+  ],
+  "output": "mcp",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "qgis-mcp",
+  "title": "QGIS MCP",
+  "url": "https://github.com/jjsantos01/qgis_mcp",
+  "layer": "mcp",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "mcp",
+   "qgis-mcp"
+  ],
+  "output": "mcp",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "osm-mcp",
+  "title": "OpenStreetMap MCP server",
+  "url": "https://github.com/jagan-shanmugam/open-streetmap-mcp",
+  "layer": "mcp",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "mcp",
+   "osm-mcp"
+  ],
+  "output": "mcp",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "rhino-mcp",
+  "title": "Rhino MCP (your existing setup)",
+  "url": "https://github.com/Astheno-sphere/claude-mcp-servers",
+  "layer": "mcp",
+  "licence": "check",
+  "status": "watch",
+  "capabilities": [
+   "mcp",
+   "rhino-mcp"
+  ],
+  "output": "mcp",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "remotion-skill",
+  "title": "remotion-dev/skills (remotion-best-practices)",
+  "url": "https://github.com/remotion-dev/skills",
+  "layer": "skills",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "skills",
+   "remotion-skill"
+  ],
+  "output": "skills",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "simpy-skill",
+  "title": "SimPy skill (k-dense-ai/scientific-agent-skills)",
+  "url": "https://github.com/k-dense-ai/scientific-agent-skills",
+  "layer": "skills",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "skills",
+   "simpy-skill"
+  ],
+  "output": "skills",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "cl-skills",
+  "title": "computational_Logistics skills",
+  "url": "https://github.com/Astheno-sphere/computational_Logistics/tree/main/skills",
+  "layer": "skills",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "skills",
+   "cl-skills"
+  ],
+  "output": "skills",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "pdfplumber",
+  "title": "pdfplumber",
+  "url": "https://github.com/jsvine/pdfplumber",
+  "layer": "benchmarks",
+  "licence": "MIT",
+  "status": "tested",
+  "capabilities": [
+   "benchmarks",
+   "pdfplumber"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "grobid",
+  "title": "GROBID",
+  "url": "https://github.com/kermitt2/grobid",
+  "layer": "benchmarks",
+  "licence": "Apache-2.0",
+  "status": "candidate",
+  "capabilities": [
+   "benchmarks",
+   "grobid"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "ocrmypdf",
+  "title": "OCRmyPDF (Tesseract)",
+  "url": "https://github.com/ocrmypdf/OCRmyPDF",
+  "layer": "benchmarks",
+  "licence": "MPL-2.0",
+  "status": "candidate",
+  "capabilities": [
+   "benchmarks",
+   "ocrmypdf"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "vrplib",
+  "title": "vrplib",
+  "url": "https://github.com/PyVRP/VRPLIB",
+  "layer": "benchmarks",
+  "licence": "check",
+  "status": "candidate",
+  "capabilities": [
+   "benchmarks",
+   "vrplib"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "mirplib",
+  "title": "MIRPLib.jl",
+  "url": "https://github.com/rafaelmartinelli/MIRPLib.jl",
+  "layer": "benchmarks",
+  "licence": "MIT",
+  "status": "watch",
+  "capabilities": [
+   "benchmarks",
+   "mirplib"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.5,
+  "fallback": null
+ },
+ {
+  "name": "barentswatch-ais",
+  "title": "BarentsWatch AIS API",
+  "url": "https://www.barentswatch.no/",
+  "layer": "traffic",
+  "licence": "\"NLOD-2.0 (check)\"",
+  "status": "wired",
+  "capabilities": [
+   "traffic",
+   "barentswatch-ais"
+  ],
+  "output": "traffic",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "openalex-api",
+  "title": "OpenAlex works API",
+  "url": "https://api.openalex.org",
+  "layer": "benchmarks",
+  "licence": "CC0-1.0",
+  "status": "wired",
+  "capabilities": [
+   "benchmarks",
+   "openalex-api"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "crossref-api",
+  "title": "Crossref REST API",
+  "url": "https://api.crossref.org",
+  "layer": "benchmarks",
+  "licence": "check",
+  "status": "wired",
+  "capabilities": [
+   "benchmarks",
+   "crossref-api"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "arxiv-api",
+  "title": "arXiv API",
+  "url": "https://info.arxiv.org/help/api/index.html",
+  "layer": "benchmarks",
+  "licence": "check",
+  "status": "wired",
+  "capabilities": [
+   "benchmarks",
+   "arxiv-api"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ },
+ {
+  "name": "nva-api",
+  "title": "NVA (Norwegian research archive) API",
+  "url": "https://api.nva.unit.no",
+  "layer": "benchmarks",
+  "licence": "check",
+  "status": "wired",
+  "capabilities": [
+   "benchmarks",
+   "nva-api"
+  ],
+  "output": "benchmarks",
+  "cost": 2,
+  "success": 0.9,
+  "fallback": null
+ }
+]
