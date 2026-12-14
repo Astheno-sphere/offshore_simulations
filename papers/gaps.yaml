@@ -1,4 +1,4 @@
-generated_utc: '2026-12-07T17:22:27Z'
+generated_utc: '2026-12-14T23:02:27Z'
 gaps:
 - gap_id: no-norway-vrptw-psv
   kind: no-norway
@@ -56,13 +56,13 @@ gaps:
   - cost
   factors:
     support: 0.8
-    novelty: 0.913
+    novelty: 0.915
     feasibility: 0.667
     audience: 1.0
-    score: 0.4872
+    score: 0.4882
   factor_notes:
     support: 4 papers, saturates at 5
-    novelty: 'largest neighbour 42 papers, this cell 4: 42/(4+42)'
+    novelty: 'largest neighbour 43 papers, this cell 4: 43/(4+43)'
     feasibility: solver none covers WIND-OM; engine wombat covers WIND-OM; data target
       Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
@@ -237,13 +237,13 @@ gaps:
   - weather_wait_s
   factors:
     support: 0.6
-    novelty: 0.933
+    novelty: 0.935
     feasibility: 0.333
     audience: 1.0
-    score: 0.1864
+    score: 0.1868
   factor_notes:
     support: 3 papers, saturates at 5
-    novelty: 'largest neighbour 42 papers, this cell 3: 42/(3+42)'
+    novelty: 'largest neighbour 43 papers, this cell 3: 43/(3+43)'
     feasibility: solver none covers PDP; engine replay does not cover PDP; data target
       Norway reachable
     audience: 'editorial weight: Norwegian target yes, filmable mode yes -> 1.0'
@@ -451,13 +451,13 @@ gaps:
   kpis: *id004
   factors:
     support: 0.6
-    novelty: 0.933
+    novelty: 0.935
     feasibility: 0.0
     audience: 0.6
     score: 0.0
   factor_notes:
     support: 3 papers, saturates at 5
-    novelty: 'largest neighbour 42 papers, this cell 3: 42/(3+42)'
+    novelty: 'largest neighbour 43 papers, this cell 3: 43/(3+43)'
     feasibility: solver none covers PDP; engine replay does not cover PDP; data target
       none not reachable (no world definition or pulled data)
     audience: 'editorial weight: Norwegian target no, filmable mode yes -> 0.6'

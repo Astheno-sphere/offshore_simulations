@@ -1,14 +1,14 @@
 {
-  "generated_utc": "2026-12-07T17:22:25Z",
+  "generated_utc": "2026-12-14T23:02:25Z",
   "since": "2015-01-01",
   "queries": 13,
   "sources": {
     "openalex": {
-      "records": 266,
-      "errors": 5,
-      "errors_429": 0,
-      "last_error": "HTTPError: HTTP Error 400: Bad Request",
-      "retry_after_s": null,
+      "records": 56,
+      "errors": 11,
+      "errors_429": 11,
+      "last_error": "HTTPError: HTTP Error 429: Too Many Requests",
+      "retry_after_s": 3461,
       "status": "partial"
     },
     "crossref": {
@@ -28,7 +28,7 @@
       "status": "ok"
     },
     "nva": {
-      "records": 132,
+      "records": 133,
       "errors": 0,
       "errors_429": 0,
       "last_error": null,
