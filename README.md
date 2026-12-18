@@ -56,8 +56,16 @@ Real worlds are fetched by GitHub Actions (workflow **fetch-world**) and publish
 
 **The trajectory contract** ([`offsim/contract.py`](offsim/contract.py)): one row per vessel per moment:
 where, when, doing what, how much on board. Solvers and simulators write it, renderers only read it.
-`validate` rejects time running backwards, impossible speeds, teleports, moving while loading, overloads and
-sea legs that cross land. A rendering bug cannot change a result; a result bug cannot reach a video.
+`validate` rejects empty or malformed trajectories, missing/duplicate agents, non-finite quantities, invalid
+WGS84 coordinates, time running backwards, impossible horizontal speeds, teleports, moving while loading,
+overloads and sea legs that cross land when land geometry is supplied. KPI extraction also refuses invalid data.
+
+**Evidence-safe visual motion:** [`offsim.scene.build_scene`](offsim/scene.py) revalidates the exact trajectory
+and land geometry rather than trusting a stale `Report`. The optional cosmetic tracks are checked against the
+validated event timestamps, states, altitudes and measured 25 m horizontal display-offset budget. The scene
+records the recomputed offset, not one provided by the caller. Cosmetic motion remains distinct from physical
+validation; an OK trajectory contract is not field approval, a hydrodynamic certification or a paper reproduction.
+See the [validation boundary](docs/ARCHITECTURE.md#validation-to-visual-boundary) for the precise checks.
 
 **The four corrector gates:** (1) the plan is feasible when re-checked outside the solver, (2) the
 replayed simulation equals the solver's own objective, (3) the trajectory passes the contract, (4) our KPIs

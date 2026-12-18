@@ -689,7 +689,13 @@ def run(scenario_path, out=None, seconds=2.0, seed=1, data_root=None):
         stop("2_replay_equals_plan", False, {f"{engine_name}_engine": f"{type(exc).__name__}: {exc}"[:300]})
         return report
     traj, events, agents = res.traj, res.events, res.agents
-    k = kpis(traj)
+    try:
+        k = kpis(traj)
+    except ValueError as exc:
+        # A malformed engine trajectory cannot produce a replay comparison.
+        # Leave a named failed gate/report instead of crashing or serialising NaNs.
+        stop("2_replay_equals_plan", False, {"invalid_trajectory": str(exc)[:300]})
+        return report
     if road is not None:
         road.update({key: res.meta[key] for key in ("speed_cap_mps", "speed_cap_applied", "legs", "time_basis") if key in res.meta})
 
