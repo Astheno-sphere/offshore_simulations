@@ -56,7 +56,7 @@ import openclsim.model as model
 from openclsim.plugins import HasWeatherPluginActivity, WeatherCriterion
 from openclsim.plugins.weather import WeatherPluginActivity
 
-from offsim.contract import haversine_m, kpis
+from offsim.contract import haversine_m, safe_kpis
 from offsim.engines.base import Plan, Problem, SimResult, Unsupported, WeatherSeries, World, register_engine
 from offsim.engines.replay_engine import check_plan, fleet_agents, move_state
 
@@ -233,11 +233,13 @@ class OpenCLSimEngine:
         traj = pd.DataFrame(rows, columns=["agent_id", "t", "lon", "lat", "alt_m", "state", "load"])
         traj = traj.sort_values(["agent_id", "t"], kind="stable").reset_index(drop=True)
         ev = pd.DataFrame(events, columns=["agent_id", "node", "event", "t", "duration_s"])
-        k = kpis(traj)
+        k, refusal = safe_kpis(traj)
         wx_wait = float(sum(a["weather_wait_s"] for a in per_agent.values()))
-        flat = {"distance_km": k["distance_km"], "makespan_s": k["makespan_s"], "wait_s": k["wait_s"],
-                "weather_wait_s": wx_wait}
-        meta["agents"] = k["agents"]
+        flat = {} if refusal else {"distance_km": k["distance_km"], "makespan_s": k["makespan_s"],
+                                   "wait_s": k["wait_s"], "weather_wait_s": wx_wait}
+        meta["agents"] = k.get("agents", {})
+        if refusal:
+            meta["kpi_refusal"] = refusal
         meta["wait_breakdown_s"] = {"weather": wx_wait, "queue": float(sum(a["queue_wait_s"] for a in per_agent.values()))}
         return SimResult(traj=traj, agents=agents, events=ev, kpis=flat, engine=self.name, seed=seed,
                          weather=weather.source if wx_df is not None else None, meta=meta)

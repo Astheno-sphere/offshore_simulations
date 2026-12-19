@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from offsim.contract import kpis
+from offsim.contract import safe_kpis
 from offsim.engines.base import Plan, Problem, SimResult, Unsupported, WeatherSeries, World, register_engine
 from offsim.sim.replay import replay
 
@@ -40,8 +40,8 @@ def fleet_agents(problem: Problem, plan: Plan) -> pd.DataFrame:
     unknown = sorted(set(plan.routes) - set(rows))
     if unknown:
         raise Unsupported(f"plan agents {unknown} are not in problem.fleet (expected ids like {sorted(rows)[:2]})")
-    df = pd.DataFrame([rows[a] for a in plan.routes])
-    return df
+    cols = ["agent_id", "cls", "speed_mps", "vmax_mps", "capacity", "domain"]
+    return pd.DataFrame([rows[a] for a in plan.routes], columns=cols)
 
 
 def move_state(agents: pd.DataFrame) -> str:
@@ -83,10 +83,12 @@ class ReplayEngine:
         traj, events = replay(problem.nodes, plan.routes, agents, service_s=problem.service_s or None,
                               tw=problem.tw or None, legs=world.legs, shared=berths, move_state=state,
                               demand=problem.demand or None)
-        k = kpis(traj)
-        flat = {"distance_km": k["distance_km"], "makespan_s": k["makespan_s"], "wait_s": k["wait_s"],
-                "weather_wait_s": 0.0}
-        meta = {"agents": k["agents"], "deterministic": True}
+        k, refusal = safe_kpis(traj)
+        flat = {} if refusal else {"distance_km": k["distance_km"], "makespan_s": k["makespan_s"],
+                                   "wait_s": k["wait_s"], "weather_wait_s": 0.0}
+        meta = {"agents": k.get("agents", {}), "deterministic": True}
+        if refusal:
+            meta["kpi_refusal"] = refusal
         if weather is not None:
             meta["weather_note"] = (f"weather series {weather.source!r} ignored: the replay engine models no weather; "
                                     "no weather effect is applied")

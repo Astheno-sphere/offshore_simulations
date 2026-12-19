@@ -286,6 +286,19 @@ def kpis(traj: pd.DataFrame) -> dict:
     return out
 
 
+def safe_kpis(traj: pd.DataFrame) -> tuple[dict, str | None]:
+    """kpis() for engines: (kpis, None) on a well-formed trajectory, ({}, reason) on refusal.
+
+    An engine whose trajectory is empty/malformed must still return its SimResult so the
+    validation gates can refuse the run — but it must retain NO KPI artifact. Callers put
+    the reason in meta["kpi_refusal"] and emit kpis={} (never synthetic zeros/NaN).
+    """
+    try:
+        return kpis(traj), None
+    except ValueError as e:
+        return {}, str(e)
+
+
 def _finite_number(value):
     if not _is_real(value):
         return None

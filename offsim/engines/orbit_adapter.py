@@ -143,11 +143,11 @@ class OrbitEngine:
         zero = min(starts.values()) if starts else 0
         speeds = self._vessel_speeds(pm, list(starts))
         traj, agents, acc = self._to_contract(pm, zero, speeds, port, site, float(site_cfg["distance"]), t0, sample_s)
-        base = contract.kpis(traj)
+        base, refusal = contract.safe_kpis(traj)
 
         spans = [(starts[p], starts[p] + pm.phase_times[p]) for p in starts if p in pm.phase_times]
         install_h = (max(e for _, e in spans) - min(s for s, _ in spans)) if spans else 0.0
-        k = {"distance_km": base["distance_km"], "makespan_s": base["makespan_s"], "wait_s": base["wait_s"],
+        k = {} if refusal else {"distance_km": base["distance_km"], "makespan_s": base["makespan_s"], "wait_s": base["wait_s"],
              "install_days": install_h / 24.0,
              "install_days_sum": float(pm.installation_time) / 24.0,
              "installation_capex_usd": float(pm.installation_capex),
@@ -162,6 +162,8 @@ class OrbitEngine:
                 "phase_times_h": {p: float(v) for p, v in pm.phase_times.items()},
                 "process_times": "ORBIT default (ORBIT/core/defaults/process_times.yaml) unless overridden in config",
                 "notes": acc["notes"]}
+        if refusal:
+            meta["kpi_refusal"] = refusal
         return SimResult(traj=traj, agents=agents, events=events, kpis=k, engine=self.name, seed=seed,
                          weather=weather.source, meta=meta)
 

@@ -32,7 +32,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from offsim.contract import EARTH_R, MOVING, haversine_m, kpis
+from offsim.contract import EARTH_R, MOVING, haversine_m, safe_kpis
 from offsim.engines.base import Plan, Problem, SimResult, Unsupported, WeatherSeries, World, register_engine
 from offsim.engines.replay_engine import fleet_agents
 from offsim.sim.replay import replay
@@ -168,10 +168,13 @@ class RoadEngine:
         berths = {int(k): int(c) for k, c in (problem.extra.get("berths") or {}).items()} or None
         traj, events, info = simulate_road(problem.nodes, plan.routes, agents, world.legs, extra=problem.extra,
                                            service_s=problem.service_s, tw=problem.tw, shared=berths, demand=problem.demand)
-        k = kpis(traj)
-        drive_s = float(sum(a["time_by_state_s"].get("drive", 0.0) for a in k["agents"].values()))
-        flat = {"distance_km": k["distance_km"], "makespan_s": k["makespan_s"], "wait_s": k["wait_s"], "weather_wait_s": 0.0}
-        meta = {"agents": k["agents"], "deterministic": True, "drive_s": drive_s, **info}
+        k, refusal = safe_kpis(traj)
+        drive_s = float(sum(a["time_by_state_s"].get("drive", 0.0) for a in k.get("agents", {}).values()))
+        flat = {} if refusal else {"distance_km": k["distance_km"], "makespan_s": k["makespan_s"],
+                                   "wait_s": k["wait_s"], "weather_wait_s": 0.0}
+        meta = {"agents": k.get("agents", {}), "deterministic": True, "drive_s": drive_s, **info}
+        if refusal:
+            meta["kpi_refusal"] = refusal
         if weather is not None:
             meta["weather_note"] = (f"weather series {weather.source!r} ignored: the road engine models no weather; "
                                     "no weather effect is applied")
