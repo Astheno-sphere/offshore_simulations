@@ -233,6 +233,27 @@ def _check_land(r, aid, g, land):
         r.add("land", aid, f"{hits} sea leg(s) cross land; first at t={first:.0f}")
 
 
+def replay_distance_km(traj: pd.DataFrame) -> float:
+    """Unvalidated geometric distance for gate 2 only, not reportable evidence.
+
+    Coordinates and sample structure must be valid. Temporal order and physical
+    load are independently checked by gate 3; they cannot change geometric route
+    length. No time-based KPI is calculated from a malformed trajectory.
+    """
+    schema = _trajectory_schema(traj)
+    if any(kind == "schema" for kind, _, _ in schema.violations):
+        raise ValueError(str(schema))
+    d_m = 0.0
+    for _, g in traj.groupby("agent_id", sort=False, observed=True):
+        lon = g["lon"].to_numpy(dtype=float)
+        lat = g["lat"].to_numpy(dtype=float)
+        d_m += haversine_m(lon[:-1], lat[:-1], lon[1:], lat[1:]).sum()
+    distance = float(d_m / 1000)
+    if not np.isfinite(distance):
+        raise ValueError("contract: non-finite geometric distance")
+    return distance
+
+
 def kpis(traj: pd.DataFrame) -> dict:
     """Measured values only from non-empty, well-formed samples.
 
