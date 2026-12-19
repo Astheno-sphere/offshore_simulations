@@ -48,7 +48,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from offsim.contract import compare_to_paper, kpis, validate
+from offsim.contract import compare_to_paper, kpis, replay_distance_km, validate
 from offsim.doctor.codes import code_for_gate
 from offsim.engines.base import (ENGINE_MODULES, SOLVER_MODULES, Plan, Problem, Unsupported, WeatherSeries, World,
                                  get_engine, get_solver)
@@ -690,9 +690,9 @@ def run(scenario_path, out=None, seconds=2.0, seed=1, data_root=None):
         return report
     traj, events, agents = res.traj, res.events, res.agents
     try:
-        k = kpis(traj)
+        distance_km = replay_distance_km(traj)
     except ValueError as exc:
-        # A malformed engine trajectory cannot produce a replay comparison.
+        # A structurally malformed engine trajectory cannot produce a replay comparison.
         # Leave a named failed gate/report instead of crashing or serialising NaNs.
         stop("2_replay_equals_plan", False, {"invalid_trajectory": str(exc)[:300]})
         return report
@@ -706,7 +706,7 @@ def run(scenario_path, out=None, seconds=2.0, seed=1, data_root=None):
                                   {"planned_variable_cost": {"value": plan.meta["variable_cost"], "rel_tol": 1e-6},
                                    "flights_planned_per_week": {"value": len(plan.meta["program"]), "rel_tol": 0.0}})
         else:
-            g2 = compare_to_paper({"distance_km": k["distance_km"]}, {"distance_km": {"value": cost / 1000, "rel_tol": 0.01}})
+            g2 = compare_to_paper({"distance_km": distance_km}, {"distance_km": {"value": cost / 1000, "rel_tol": 0.01}})
         if not stop("2_replay_equals_plan", bool(g2["pass"].all()), g2.to_dict("records")):
             return report
     else:
@@ -714,6 +714,11 @@ def run(scenario_path, out=None, seconds=2.0, seed=1, data_root=None):
 
     # gate 3: contract
     rep = validate(traj, agents, land=world_obj.land)
+    if rep.ok:
+        try:
+            k = kpis(traj)
+        except ValueError as exc:
+            rep.add("schema", "*", f"invalid aggregate KPI: {exc}")
     if not stop("3_contract", rep.ok, str(rep)):
         return report
 
