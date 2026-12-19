@@ -202,17 +202,22 @@ class WombatEngine:
         agents = pd.DataFrame([{
             "agent_id": n, "cls": _CLS_BY_CAPABILITY.get(caps[n], caps[n].lower()),
             "vmax_mps": speeds[n] / 3.6, "capacity": np.nan, "domain": "sea"} for n in names])
-        base = contract.kpis(traj)
-        k = {"distance_km": base["distance_km"], "makespan_s": base["makespan_s"], "wait_s": base["wait_s"]}
-        k.update(kp)
-        k["weather_wait_s"] = wx["weather_wait_s"]
-        k["vessel_hours"] = wx["vessel_hours"]
-        k = {a: float(b) for a, b in k.items()}
+        base, refusal = contract.safe_kpis(traj)
+        if refusal:
+            k = {}
+        else:
+            k = {"distance_km": base["distance_km"], "makespan_s": base["makespan_s"], "wait_s": base["wait_s"]}
+            k.update(kp)
+            k["weather_wait_s"] = wx["weather_wait_s"]
+            k["vessel_hours"] = wx["vessel_hours"]
+            k = {a: float(b) for a, b in k.items()}
         meta = {"wombat_version": getattr(wombat, "__version__", "?"), "library": str(spec.get("library", "DEFAULT")),
                 "sources": notes, "substation": sub_note, "weather_origin": year_note,
                 "routing": "great-circle straight legs (not sea lanes; see world.legs, later step)",
                 "vessels": vessel_info, "position_notes": wx["notes"], "n_turbines": len(layout),
                 "sim_days": len(wdf) / 24.0}
+        if refusal:
+            meta["kpi_refusal"] = refusal
         return SimResult(traj=traj, agents=agents, events=ev_tab, kpis=k, engine=self.name, seed=seed,
                          weather=weather.source, meta=meta)
 

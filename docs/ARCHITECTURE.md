@@ -18,7 +18,7 @@ Visual version: [architecture-diagram.html](architecture-diagram.html) — a sna
  L3 ENSEMBLE   offsim.montecarlo  N weather years × seeds × variants (common random numbers) ─► distributions
                     │
  L4 VALIDATE   gates 0–4 + 1b 3e 4b 4c (offsim.pipeline, offsim.contract) + AIS calibration (offsim.traffic) ─► report.json
-                    │                                   scene.py refuses anything that failed
+                    │                                   scene.py revalidates exact inputs + cosmetic tracks
  L5 PRESENT    offsim.scene ─► render_deck (deck.gl)  │  motion (Manim, HyperFrames)  │  cinema (camera, vessel)
                offsim.physics (section fluid, ocean surface, streaks) + motion/mappanel ─► section + map film (tools/section_film.py)
                offsim.publish (muse.ai)
@@ -26,6 +26,41 @@ Visual version: [architecture-diagram.html](architecture-diagram.html) — a sna
 
 **Dependency rule:** a layer calls only layers below it. L5 reads `report.json` and trajectory files, never a
 solver or engine. L2 never fetches data. Breaking the rule is a bug: `tests/test_architecture.py` checks imports.
+
+## Validation-to-visual boundary
+
+```mermaid
+flowchart TD
+    A[Engine: trajectory + agents] --> B[Strict schema and KPI extraction]
+    B -->|valid| C[Gate 2: replay agrees with plan]
+    C -->|valid| D[Gate 3: horizontal motion, capacity, geography]
+    D -->|valid| E[Remaining requested gates and report]
+    B -->|invalid| X[Failed report; stop]
+    C -->|invalid| X
+    D -->|invalid| X
+    E -->|passed| F[Scene: revalidate exact trajectory + agents + land]
+    F -->|valid| G[Optional display-only path: validate time grid, state, altitude and remeasure offset]
+    G -->|valid| H[Scene JSON for renderer]
+    F -->|invalid| Y[Refuse scene]
+    G -->|invalid| Y
+```
+
+Trajectory validation rejects empty/invalid tables, non-finite real values (including numeric-looking strings
+and booleans), out-of-range WGS84 coordinates, duplicate/missing/unknown agents, invalid physical tolerances,
+and malformed land geometry before evaluating motion. One-row stationary agents and explicitly unknown optional
+capacities are supported. Horizontal speed, not vertical speed, is checked; geographic crossing requires a land
+geometry. KPI comparison rejects non-finite or missing numbers and invalid tolerances, with JSON-safe failures.
+
+`build_scene` rechecks the exact current trajectory, even when an earlier report says OK. It also validates cosmetic
+path dimensions, finite coordinates and motion arrays, the complete event timestamp grid, interpolated altitude,
+and the latest state at each timestamp. The existing display inspector evaluates the horizontal offset at the union
+of the trajectory and display time grids and checks the configured `VESSEL["display_offset_max_m"]` budget (25 m).
+This is sampled/interpolated checking, not a global geodesic bound or certification of cosmetic heave or roll.
+The result is recorded as `scene["display_max_offset_m"]`. No supplied offset value is trusted. Unmodified agents
+render the original trajectory. See the regression cases in `tests/test_contract_adversarial.py`.
+
+This boundary verifies consistency of the provided data, not authenticity of a source, suitability for navigation,
+or external scientific validity; the paper and observational gates are still required for a research claim.
 
 ## Interfaces (code: `offsim/engines/base.py`)
 

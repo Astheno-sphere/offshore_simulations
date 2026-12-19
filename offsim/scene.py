@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import json
+import math
+from numbers import Real
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-from offsim.contract import Report
+from offsim.contract import Report, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 WORLD_STACK_LAYERS = ("coast", "lanes", "dem_hillshade", "isobaths", "metocean", "ais")
@@ -18,6 +21,69 @@ def polygons(geom):
         return []
     parts = geom.geoms if geom.geom_type == "MultiPolygon" else [geom]
     return [[[list(c) for c in p.exterior.coords]] + [[list(c) for c in h.coords] for h in p.interiors] for p in parts]
+
+
+def validate_display(traj: pd.DataFrame, display: dict) -> float:
+    """Check a cosmetic display copy against the *actual* validated trajectory.
+
+    Only its horizontal cosmetic deviation is budgeted; its timestamp grid,
+    state history and interpolated altitude must still represent the truth.
+    This does not certify display physics (roll/heave remain cosmetic). The
+    offset uses the existing sampled/interpolated inspector, not a global
+    geodesic proof. Missing/extra/invalid data fails before scene creation.
+    """
+    from offsim.cinema.rules import VESSEL
+    from offsim.cinema.vessel import display_offset_check
+
+    def finite_vector(values):
+        try:
+            return (isinstance(values, (list, tuple)) and
+                    all(isinstance(v, Real) and not isinstance(v, (bool, np.bool_)) and
+                        math.isfinite(float(v)) for v in values))
+        except (OverflowError, TypeError, ValueError):
+            return False
+
+    if not isinstance(display, dict):
+        raise ValueError("display copy must be a mapping")
+    if set(display) - set(traj["agent_id"]) - {"max_offset_m"}:
+        raise ValueError("display copy contains an unknown agent")
+    for aid, g in traj.groupby("agent_id", sort=False, observed=True):
+        if aid not in display:
+            continue  # render truth for agents without a display-only copy
+        d = display[aid]
+        if not isinstance(d, dict) or not {"path", "ts", "states"} <= set(d):
+            raise ValueError(f"display {aid}: missing path, timestamps or states")
+        ts, path, states = d["ts"], d["path"], d["states"]
+        if not finite_vector(ts) or len(ts) == 0:
+            raise ValueError(f"display {aid}: timestamps must be finite and non-empty")
+        if (not isinstance(path, (list, tuple)) or len(path) != len(ts) or
+                not all(finite_vector(p) and len(p) == 3 for p in path)):
+            raise ValueError(f"display {aid}: finite lon/lat/alt path must match timestamps")
+        xyz, times = np.asarray(path, dtype=float), np.asarray(ts, dtype=float)
+        if (np.abs(xyz[:, 0]) > 180).any() or (np.abs(xyz[:, 1]) > 90).any():
+            raise ValueError(f"display {aid}: coordinates outside WGS84")
+        if (np.diff(times) <= 0).any():
+            raise ValueError(f"display {aid}: timestamps must be strictly increasing")
+        truth = g.drop_duplicates("t", keep="last")
+        t = truth["t"].to_numpy(float)
+        if times[0] != t[0] or times[-1] != t[-1] or not np.isin(t, times).all():
+            raise ValueError(f"display {aid}: timestamp grid omits or extends validated events")
+        if not isinstance(states, (list, tuple)) or len(states) != len(times):
+            raise ValueError(f"display {aid}: state history must match timestamps")
+        at = np.searchsorted(t, times, side="right") - 1
+        expected = truth["state"].to_numpy()[at].tolist()
+        if any(not isinstance(state, str) or state != e for state, e in zip(states, expected)):
+            raise ValueError(f"display {aid}: state history disagrees with truth")
+        alt = truth["alt_m"].to_numpy(float) if "alt_m" in truth else np.zeros(len(t))
+        if not np.allclose(xyz[:, 2], np.interp(times, t, alt), rtol=0, atol=1e-6):
+            raise ValueError(f"display {aid}: altitude disagrees with the validated trajectory")
+        for field in ("heading", "roll", "pitch", "heave"):
+            if field in d and (not finite_vector(d[field]) or len(d[field]) != len(ts)):
+                raise ValueError(f"display {aid}: {field} must be finite and match timestamps")
+    measured = display_offset_check(traj, {aid: display[aid] for aid in traj["agent_id"].unique() if aid in display})
+    if not np.isfinite(measured) or measured > VESSEL["display_offset_max_m"] + 1e-6:
+        raise ValueError(f"display offset {measured:.1f} m exceeds the cosmetic corridor")
+    return measured
 
 
 def build_scene(traj: pd.DataFrame, agents: pd.DataFrame, report: Report, *, camera: dict, overlay: dict,
@@ -35,6 +101,15 @@ def build_scene(traj: pd.DataFrame, agents: pd.DataFrame, report: Report, *, cam
     layer of WORLD_STACK_LAYERS as present, or absent with a reason, so an empty layer is never silent."""
     if not report.ok:
         raise ValueError(f"refusing to build a scene from an invalid trajectory\n{report}")
+    # A Report is a mutable verdict, not an input-bound certificate. Recheck
+    # the exact trajectory and world being rendered so a stale/constructed OK
+    # report cannot bless a different trajectory.
+    checked = validate(traj, agents, land=land)
+    if not checked.ok:
+        raise ValueError(f"refusing to build a scene from an invalid trajectory\n{checked}")
+    if "cls" not in agents or not agents["cls"].map(lambda c: isinstance(c, str) and bool(c.strip())).all():
+        raise ValueError("refusing to build a scene without a non-blank class for every agent")
+    display_offset = validate_display(traj, display) if display is not None else None
     cls = agents.set_index("agent_id")["cls"].to_dict()
     out = []
     for aid, g in traj.groupby("agent_id", sort=False):
@@ -68,7 +143,7 @@ def build_scene(traj: pd.DataFrame, agents: pd.DataFrame, report: Report, *, cam
              "world": {"land": polygons(land), "lanes": lanes or [], "sites": sites or [], "terrain": terrain},
              "weather": weather, "agents": out,
              "domains": agents.set_index("cls")["domain"].to_dict() if "domain" in agents else {},
-             "display_max_offset_m": (display or {}).get("max_offset_m")} | ({"camera": {**camera, "track": camera_track}} if camera_track else {})
+             "display_max_offset_m": display_offset} | ({"camera": {**camera, "track": camera_track}} if camera_track else {})
     if delta is not None:
         scene["delta"] = delta
     if traffic is not None:

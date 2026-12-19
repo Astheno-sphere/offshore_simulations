@@ -15,10 +15,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      # skia-python and OCP need EGL/GL. Mirrors on new runner images flake: retry, and do not fail on the index alone
+      # skia-python and OCP need EGL/GL; evidence tests invoke ffmpeg/ffprobe. Mirrors on new runner images flake: retry, and do not fail on the index alone
       - run: |
           for i in 1 2 3; do sudo apt-get -o Acquire::Retries=3 update -q && break || sleep 15; done
-          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 || sudo apt-get install -y -q --fix-missing libegl1 libgl1 libfontconfig1
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 ffmpeg || sudo apt-get install -y -q --fix-missing libegl1 libgl1 libfontconfig1 ffmpeg
+      - run: ffmpeg -version && ffprobe -version
       - run: pip install -r requirements-render.txt -r requirements-weather.txt -r requirements-engines.txt -r requirements-gis.txt -r requirements-physics.txt -r requirements-graphics.txt -r requirements-intake.txt -r requirements-cad.txt
       # build123d pulls cadquery-ocp-novtk, which overwrites OCP files and breaks CadQuery's VTK path: restore (Nordlys)
       - run: pip install --force-reinstall --no-deps cadquery-ocp==7.9.3.1.1

@@ -23,7 +23,7 @@ No weather (`needs_weather = False`): a WeatherSeries is accepted and ignored, n
 """
 from __future__ import annotations
 
-from offsim.contract import kpis as contract_kpis
+from offsim.contract import safe_kpis
 from offsim.engines.base import Plan, Problem, SimResult, Unsupported, WeatherSeries, World, register_engine
 from offsim.transit import gtfs
 
@@ -59,16 +59,18 @@ class GtfsEngine:
         feed = gtfs.load(spec["dir"])
         traj, agents, events, stats = gtfs.build(feed, spec["date"], t0, t1, float(spec.get("sample_s", 30.0)),
                                                  spec.get("route_types"))
-        k = gtfs.kpis(traj, agents)
-        flat = {"trips": k["trips"], "vehicle_km": k["vehicle_km"], "peak_vehicles": k["peak_vehicles"],
-                "mean_headway_s": k["mean_headway_s"], "weather_wait_s": 0.0}
-        if len(traj):
-            c = contract_kpis(traj)
-            flat.update(distance_km=c["distance_km"], makespan_s=c["makespan_s"], wait_s=c["wait_s"])
+        c, refusal = safe_kpis(traj)
+        if refusal:
+            flat = {}
         else:
-            flat.update(distance_km=0.0, makespan_s=0.0, wait_s=0.0)
+            k = gtfs.kpis(traj, agents)
+            flat = {"trips": k["trips"], "vehicle_km": k["vehicle_km"], "peak_vehicles": k["peak_vehicles"],
+                    "mean_headway_s": k["mean_headway_s"], "weather_wait_s": 0.0,
+                    "distance_km": c["distance_km"], "makespan_s": c["makespan_s"], "wait_s": c["wait_s"]}
         meta = {"deterministic": True, "gtfs": {k_: spec[k_] for k_ in spec}, "manifest": feed.manifest,
                 "dropped": stats}
+        if refusal:
+            meta["kpi_refusal"] = refusal
         if weather is not None:
             meta["weather_note"] = (f"weather series {weather.source!r} ignored: the gtfs engine models no weather; "
                                     "no weather effect is applied")
